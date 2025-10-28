@@ -1,0 +1,8 @@
+E:\WORKSP~1\text2sql\example\manager.cmd
+E:\WORKSP~1\text2sql\example\question.csv
+E:\WORKSP~1\text2sql\example\templist.txt
+E:\WORKSP~1\text2sql\example\test.csv
+E:\WORKSP~1\text2sql\example\test.csv.backup
+E:\WORKSP~1\text2sql\example\test.json
+E:\WORKSP~1\text2sql\example\test_clean.csv
+E:\WORKSP~1\text2sql\example\test_utf8.csv

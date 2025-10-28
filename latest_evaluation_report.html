@@ -1,0 +1,2250 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NL2SQL结果集相似度评估报告</title>
+    <style>
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+            margin-top: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .report-header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 3px solid #667eea;
+            margin-bottom: 30px;
+        }
+        
+        .report-header h1 {
+            font-size: 2.5em;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .report-subtitle {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .report-time {
+            color: #999;
+            font-size: 0.9em;
+        }
+        
+        .summary-section, .distribution-section, .details-section, .insights-section {
+            margin-bottom: 40px;
+        }
+        
+        .summary-section h2, .distribution-section h2, .details-section h2, .insights-section h2 {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            padding-left: 15px;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .metric-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+            transition: transform 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .metric-card.highlight {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .metric-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .metric-label {
+            font-size: 1.1em;
+            color: #666;
+        }
+        
+        .metric-card.highlight .metric-label {
+            color: #fff;
+        }
+        
+        .metric-detail {
+            font-size: 0.9em;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        .distribution-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .distribution-card {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid;
+        }
+        
+        .distribution-card.high {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+        
+        .distribution-card.medium {
+            background: #fff3cd;
+            border-color: #ffc107;
+        }
+        
+        .distribution-card.low {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+        
+        .distribution-icon {
+            font-size: 2em;
+            margin-right: 15px;
+        }
+        
+        .distribution-content h3 {
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .distribution-value {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        .distribution-percent {
+            font-size: 1.2em;
+            color: #666;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        
+        .results-table th {
+            background: #667eea;
+            color: white;
+            padding: 15px 10px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .results-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .result-row:hover {
+            background: #f8f9fa;
+        }
+        
+        .question-cell {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .level-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        
+        .level-badge.高 {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .level-badge.中 {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .level-badge.低 {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .similarity-cell, .complexity-cell {
+            font-family: monospace;
+            font-weight: bold;
+        }
+        
+        .detail-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .detail-btn:hover {
+            background: #5a6fd8;
+        }
+        
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .insight-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .insight-card h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .insight-question {
+            font-style: italic;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            background: #667eea;
+            color: white;
+            padding: 20px;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            opacity: 0.7;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .detail-section {
+            margin-bottom: 20px;
+        }
+        
+        .detail-section h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .question-text {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .sql-code {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+        
+        .expect-sql {
+            border-left: 4px solid #28a745;
+        }
+        
+        .actual-sql {
+            border-left: 4px solid #dc3545;
+        }
+        
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .metric-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .metric-name {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #666;
+        }
+        
+        .metric-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .report-footer {
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid #eee;
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+            }
+            
+            .report-header h1 {
+                font-size: 2em;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .distribution-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .insights-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="report-header">
+            <h1>🔍 NL2SQL结果集相似度评估报告</h1>
+            <p class="report-subtitle">基于Result-set Similarity的Text2SQL质量评估</p>
+            <p class="report-time">生成时间: 2025-10-28 09:00:20</p>
+        </header>
+
+        
+        <section class="summary-section">
+            <h2>📊 评估摘要</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">27</div>
+                    <div class="metric-label">总记录数</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">40.74%</div>
+                    <div class="metric-label">精确匹配率</div>
+                    <div class="metric-detail">11 / 27</div>
+                </div>
+                <div class="metric-card highlight">
+                    <div class="metric-value">0.7922</div>
+                    <div class="metric-label">平均结果集相似度</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">0.8722</div>
+                    <div class="metric-label">平均结构相似度</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">0.8722</div>
+                    <div class="metric-label">平均内容相似度</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">5.22</div>
+                    <div class="metric-label">平均SQL复杂度</div>
+                </div>
+            </div>
+        </section>
+        
+        
+        <section class="distribution-section">
+            <h2>📈 相似度分布</h2>
+            <div class="distribution-grid">
+                <div class="distribution-card high">
+                    <div class="distribution-icon">🟢</div>
+                    <div class="distribution-content">
+                        <h3>高相似度 (≥0.8)</h3>
+                        <div class="distribution-value">17 条</div>
+                        <div class="distribution-percent">62.96%</div>
+                    </div>
+                </div>
+                <div class="distribution-card medium">
+                    <div class="distribution-icon">🟡</div>
+                    <div class="distribution-content">
+                        <h3>中等相似度 (0.5-0.8)</h3>
+                        <div class="distribution-value">3 条</div>
+                        <div class="distribution-percent">11.11%</div>
+                    </div>
+                </div>
+                <div class="distribution-card low">
+                    <div class="distribution-icon">🔴</div>
+                    <div class="distribution-content">
+                        <h3>低相似度 (<0.5)</h3>
+                        <div class="distribution-value">7 条</div>
+                        <div class="distribution-percent">25.93%</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        
+        <section class="details-section">
+            <h2>📋 详细评估结果</h2>
+            <div class="table-container">
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>问题</th>
+                            <th>相似度等级</th>
+                            <th>结果集相似度</th>
+                            <th>结构相似度</th>
+                            <th>内容相似度</th>
+                            <th>SQL复杂度</th>
+                            <th>精确匹配</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        
+                        <tr class="result-row 高">
+                            <td>1</td>
+                            <td class="question-cell" title="测量点80184521 最近三个月日结正向有功用量数据是多少?">测量点80184521 最近三个月日结正向有功用量数据是多少?...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 高">
+                                    🟢 高
+                                </span>
+                            </td>
+                            <td class="similarity-cell">0.9000</td>
+                            <td class="similarity-cell">0.9000</td>
+                            <td class="similarity-cell">0.8945</td>
+                            <td class="complexity-cell">2.50</td>
+                            <td class="match-cell">❌</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(1)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 高">
+                            <td>2</td>
+                            <td class="question-cell" title="测量点80184521 最近三个月日结正向有功用量有多少天是0用量">测量点80184521 最近三个月日结正向有功用量有多少天是0用量...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 高">
+                                    🟢 高
+                                </span>
+                            </td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">0.7000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="complexity-cell">3.50</td>
+                            <td class="match-cell">✅</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(2)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 低">
+                            <td>3</td>
+                            <td class="question-cell" title="测量点80184521 最近半年日结正向有功用量数据是多少">测量点80184521 最近半年日结正向有功用量数据是多少...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 低">
+                                    🔴 低
+                                </span>
+                            </td>
+                            <td class="similarity-cell">0.4754</td>
+                            <td class="similarity-cell">0.8000</td>
+                            <td class="similarity-cell">0.8163</td>
+                            <td class="complexity-cell">3.00</td>
+                            <td class="match-cell">❌</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(3)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 高">
+                            <td>4</td>
+                            <td class="question-cell" title="测量点80184521 最近半年日结正向有功用量按月度汇总">测量点80184521 最近半年日结正向有功用量按月度汇总...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 高">
+                                    🟢 高
+                                </span>
+                            </td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="complexity-cell">6.50</td>
+                            <td class="match-cell">✅</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(4)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 高">
+                            <td>5</td>
+                            <td class="question-cell" title="测量点80184521 展示下测量点相关信息">测量点80184521 展示下测量点相关信息...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 高">
+                                    🟢 高
+                                </span>
+                            </td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="complexity-cell">1.00</td>
+                            <td class="match-cell">✅</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(5)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 高">
+                            <td>6</td>
+                            <td class="question-cell" title="测量点80184521 最近半年发生最多的事件是什么">测量点80184521 最近半年发生最多的事件是什么...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 高">
+                                    🟢 高
+                                </span>
+                            </td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">0.9832</td>
+                            <td class="complexity-cell">8.00</td>
+                            <td class="match-cell">❌</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(6)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 高">
+                            <td>7</td>
+                            <td class="question-cell" title="测量点80184521 最近半年发生最多的事件是什么，发生了多少次">测量点80184521 最近半年发生最多的事件是什么，发生了多少次...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 高">
+                                    🟢 高
+                                </span>
+                            </td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">0.9832</td>
+                            <td class="complexity-cell">8.00</td>
+                            <td class="match-cell">❌</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(7)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 高">
+                            <td>8</td>
+                            <td class="question-cell" title="测量点80184521 最近一年事件编码为262的事件每个月发生了多少次">测量点80184521 最近一年事件编码为262的事件每个月发生了多少次...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 高">
+                                    🟢 高
+                                </span>
+                            </td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="complexity-cell">6.50</td>
+                            <td class="match-cell">✅</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(8)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 高">
+                            <td>9</td>
+                            <td class="question-cell" title="测量点80184521 最近半年发生最多的三种事件是什么，分别发生了多少次">测量点80184521 最近半年发生最多的三种事件是什么，分别发生了多少次...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 高">
+                                    🟢 高
+                                </span>
+                            </td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="complexity-cell">8.00</td>
+                            <td class="match-cell">✅</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(9)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 高">
+                            <td>10</td>
+                            <td class="question-cell" title="测量点80184521 测量点安装位置是什么">测量点80184521 测量点安装位置是什么...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 高">
+                                    🟢 高
+                                </span>
+                            </td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="complexity-cell">1.50</td>
+                            <td class="match-cell">✅</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(10)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 高">
+                            <td>11</td>
+                            <td class="question-cell" title="测量点80184521 7月1日的电压分布">测量点80184521 7月1日的电压分布...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 高">
+                                    🟢 高
+                                </span>
+                            </td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">0.9801</td>
+                            <td class="complexity-cell">1.50</td>
+                            <td class="match-cell">❌</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(11)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 高">
+                            <td>12</td>
+                            <td class="question-cell" title="测量点80184521 7月1日的电流分布">测量点80184521 7月1日的电流分布...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 高">
+                                    🟢 高
+                                </span>
+                            </td>
+                            <td class="similarity-cell">0.9000</td>
+                            <td class="similarity-cell">0.9000</td>
+                            <td class="similarity-cell">0.8808</td>
+                            <td class="complexity-cell">2.50</td>
+                            <td class="match-cell">❌</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(12)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 中">
+                            <td>13</td>
+                            <td class="question-cell" title="测量点80184521 7月份每天的电压分布">测量点80184521 7月份每天的电压分布...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 中">
+                                    🟡 中
+                                </span>
+                            </td>
+                            <td class="similarity-cell">0.5306</td>
+                            <td class="similarity-cell">0.7500</td>
+                            <td class="similarity-cell">0.7233</td>
+                            <td class="complexity-cell">11.50</td>
+                            <td class="match-cell">❌</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(13)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 低">
+                            <td>14</td>
+                            <td class="question-cell" title="测量点80184521 5月份每天的电压平均值">测量点80184521 5月份每天的电压平均值...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 低">
+                                    🔴 低
+                                </span>
+                            </td>
+                            <td class="similarity-cell">0.4780</td>
+                            <td class="similarity-cell">0.6667</td>
+                            <td class="similarity-cell">0.6381</td>
+                            <td class="complexity-cell">4.75</td>
+                            <td class="match-cell">❌</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(14)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 低">
+                            <td>15</td>
+                            <td class="question-cell" title="测量点80184521 5月份每天的三相电压平均值">测量点80184521 5月份每天的三相电压平均值...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 低">
+                                    🔴 低
+                                </span>
+                            </td>
+                            <td class="similarity-cell">0.4971</td>
+                            <td class="similarity-cell">0.7467</td>
+                            <td class="similarity-cell">0.6222</td>
+                            <td class="complexity-cell">6.25</td>
+                            <td class="match-cell">❌</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(15)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 高">
+                            <td>16</td>
+                            <td class="question-cell" title="测量点80184521 2025年每天的三相电流平均值">测量点80184521 2025年每天的三相电流平均值...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 高">
+                                    🟢 高
+                                </span>
+                            </td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="complexity-cell">2.50</td>
+                            <td class="match-cell">✅</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(16)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 中">
+                            <td>17</td>
+                            <td class="question-cell" title="测量点80184521 2025年每天的三相电压最大值">测量点80184521 2025年每天的三相电压最大值...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 中">
+                                    🟡 中
+                                </span>
+                            </td>
+                            <td class="similarity-cell">0.5183</td>
+                            <td class="similarity-cell">0.7467</td>
+                            <td class="similarity-cell">0.6729</td>
+                            <td class="complexity-cell">6.25</td>
+                            <td class="match-cell">❌</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(17)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 低">
+                            <td>18</td>
+                            <td class="question-cell" title="测量点80184521 2025年每天的三相电压变压曲线">测量点80184521 2025年每天的三相电压变压曲线...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 低">
+                                    🔴 低
+                                </span>
+                            </td>
+                            <td class="similarity-cell">0.4649</td>
+                            <td class="similarity-cell">0.7467</td>
+                            <td class="similarity-cell">0.6945</td>
+                            <td class="complexity-cell">5.75</td>
+                            <td class="match-cell">❌</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(18)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 低">
+                            <td>19</td>
+                            <td class="question-cell" title="测量点80184521 2025年每天的三相电流统计">测量点80184521 2025年每天的三相电流统计...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 低">
+                                    🔴 低
+                                </span>
+                            </td>
+                            <td class="similarity-cell">0.3980</td>
+                            <td class="similarity-cell">0.7467</td>
+                            <td class="similarity-cell">0.6916</td>
+                            <td class="complexity-cell">6.25</td>
+                            <td class="match-cell">❌</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(19)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 高">
+                            <td>20</td>
+                            <td class="question-cell" title="测量点80184521 发生频率最高的事件是什么">测量点80184521 发生频率最高的事件是什么...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 高">
+                                    🟢 高
+                                </span>
+                            </td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="complexity-cell">6.50</td>
+                            <td class="match-cell">✅</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(20)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 高">
+                            <td>21</td>
+                            <td class="question-cell" title="测量点80184521 2025年共发生了多少次262事件">测量点80184521 2025年共发生了多少次262事件...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 高">
+                                    🟢 高
+                                </span>
+                            </td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">0.7000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="complexity-cell">3.50</td>
+                            <td class="match-cell">✅</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(21)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 高">
+                            <td>22</td>
+                            <td class="question-cell" title="测量点80184521 2025年平均每个月发生多少次262事件">测量点80184521 2025年平均每个月发生多少次262事件...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 高">
+                                    🟢 高
+                                </span>
+                            </td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="complexity-cell">6.50</td>
+                            <td class="match-cell">✅</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(22)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 高">
+                            <td>23</td>
+                            <td class="question-cell" title="测量点80184521 2025年平均每个月发生多少次事件编码为262事件">测量点80184521 2025年平均每个月发生多少次事件编码为262事件...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 高">
+                                    🟢 高
+                                </span>
+                            </td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="complexity-cell">3.50</td>
+                            <td class="match-cell">✅</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(23)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 高">
+                            <td>24</td>
+                            <td class="question-cell" title="测量点80184521 2025年正向有功日均用量是多少">测量点80184521 2025年正向有功日均用量是多少...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 高">
+                                    🟢 高
+                                </span>
+                            </td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">1.0000</td>
+                            <td class="similarity-cell">0.9495</td>
+                            <td class="complexity-cell">3.00</td>
+                            <td class="match-cell">❌</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(24)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 低">
+                            <td>25</td>
+                            <td class="question-cell" title="测量点80184521 2025年正向有功日均用量趋势">测量点80184521 2025年正向有功日均用量趋势...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 低">
+                                    🔴 低
+                                </span>
+                            </td>
+                            <td class="similarity-cell">0.2467</td>
+                            <td class="similarity-cell">0.5667</td>
+                            <td class="similarity-cell">0.5634</td>
+                            <td class="complexity-cell">4.25</td>
+                            <td class="match-cell">❌</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(25)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 中">
+                            <td>26</td>
+                            <td class="question-cell" title="测量点80184521 今年7月周末和非周末不同相位的日均电流">测量点80184521 今年7月周末和非周末不同相位的日均电流...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 中">
+                                    🟡 中
+                                </span>
+                            </td>
+                            <td class="similarity-cell">0.5333</td>
+                            <td class="similarity-cell">0.8500</td>
+                            <td class="similarity-cell">0.8274</td>
+                            <td class="complexity-cell">9.50</td>
+                            <td class="match-cell">❌</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(26)">详情</button>
+                            </td>
+                        </tr>
+            
+                        <tr class="result-row 低">
+                            <td>27</td>
+                            <td class="question-cell" title="测量点80184521 今年7月不同相位的24小时分布图">测量点80184521 今年7月不同相位的24小时分布图...</td>
+                            <td class="level-cell">
+                                <span class="level-badge 低">
+                                    🔴 低
+                                </span>
+                            </td>
+                            <td class="similarity-cell">0.4481</td>
+                            <td class="similarity-cell">0.7303</td>
+                            <td class="similarity-cell">0.6295</td>
+                            <td class="complexity-cell">8.50</td>
+                            <td class="match-cell">❌</td>
+                            <td class="action-cell">
+                                <button class="detail-btn" onclick="showDetail(27)">详情</button>
+                            </td>
+                        </tr>
+            
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+            <div id="modal-1" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 1 详细信息</h3>
+                        <span class="close" onclick="closeModal(1)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 最近三个月日结正向有功用量数据是多少?</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT freeze_date, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY freeze_date DESC</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT freeze_date, collect_time, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521   AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY collect_time DESC</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">0.9000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">0.9000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">0.8945</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">2.50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-2" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 2 详细信息</h3>
+                        <span class="close" onclick="closeModal(2)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 最近三个月日结正向有功用量有多少天是0用量</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT COUNT(*) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) AND active_energy_import_interval = 0</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT COUNT(*) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) AND active_energy_import_interval = 0</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">0.7000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">3.50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-3" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 3 详细信息</h3>
+                        <span class="close" onclick="closeModal(3)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 最近半年日结正向有功用量数据是多少</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT freeze_date, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND freeze_date < CURDATE() ORDER BY freeze_date DESC;</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT collect_time, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND collect_time >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND collect_time < CURDATE() ORDER BY collect_time DESC</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">0.4754</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">0.8000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">0.8163</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">3.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-4" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 4 详细信息</h3>
+                        <span class="close" onclick="closeModal(4)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 最近半年日结正向有功用量按月度汇总</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT DATE_FORMAT(freeze_date, '%Y-%m') AS month, SUM(active_energy_import_interval) AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) AND freeze_date < CURRENT_DATE() GROUP BY DATE_FORMAT(freeze_date, '%Y-%m') ORDER BY month</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT DATE_FORMAT(freeze_date, '%Y-%m') AS month, SUM(active_energy_import_interval) AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) AND freeze_date < CURRENT_DATE() GROUP BY DATE_FORMAT(freeze_date, '%Y-%m') ORDER BY month</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">6.50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-5" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 5 详细信息</h3>
+                        <span class="close" onclick="closeModal(5)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 展示下测量点相关信息</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">1.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-6" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 6 详细信息</h3>
+                        <span class="close" onclick="closeModal(6)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 最近半年发生最多的事件是什么</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT event_name FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY COUNT(*) DESC LIMIT 1;</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT event_name FROM dwd_fact_event fe JOIN dwd_dim_event_code ec ON fe.event_code = ec.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY COUNT(*) DESC LIMIT 1</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">0.9832</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">8.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-7" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 7 详细信息</h3>
+                        <span class="close" onclick="closeModal(7)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 最近半年发生最多的事件是什么，发生了多少次</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE dfe.meter_pnt_id = 80184521 AND dfe.generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 1</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event fe JOIN dwd_dim_event_code dc ON fe.event_code = dc.event_code WHERE fe.meter_pnt_id = 80184521 AND fe.generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 1</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">0.9832</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">8.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-8" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 8 详细信息</h3>
+                        <span class="close" onclick="closeModal(8)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 最近一年事件编码为262的事件每个月发生了多少次</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT DATE_FORMAT(generate_time, '%Y-%m') AS month, COUNT(*) AS event_count FROM dwd_fact_event WHERE meter_pnt_id = 80184521 AND event_code = 262 AND generate_time >= DATE_SUB(CURDATE(), INTERVAL 1 YEAR) GROUP BY DATE_FORMAT(generate_time, '%Y-%m') ORDER BY month</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT DATE_FORMAT(generate_time, '%Y-%m') AS month, COUNT(*) AS event_count FROM dwd_fact_event WHERE meter_pnt_id = 80184521 AND event_code = 262 AND generate_time >= DATE_SUB(CURDATE(), INTERVAL 1 YEAR) GROUP BY DATE_FORMAT(generate_time, '%Y-%m') ORDER BY month</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">6.50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-9" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 9 详细信息</h3>
+                        <span class="close" onclick="closeModal(9)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 最近半年发生最多的三种事件是什么，分别发生了多少次</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event fe JOIN dwd_dim_event_code dc ON fe.event_code = dc.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 3</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event fe JOIN dwd_dim_event_code dc ON fe.event_code = dc.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 3</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">8.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-10" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 10 详细信息</h3>
+                        <span class="close" onclick="closeModal(10)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 测量点安装位置是什么</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT installation_site FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521 AND is_current = 1</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT installation_site FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521 AND is_current = 1</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">1.50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-11" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 11 详细信息</h3>
+                        <span class="close" onclick="closeModal(11)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 7月1日的电压分布</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT average_voltage, average_voltage_l1, average_voltage_l2, average_voltage_l3, max_voltage_l1, max_voltage_l2, max_voltage_l3, min_voltage_l1, min_voltage_l2, min_voltage_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND DATE(freeze_date) = '2025-07-01'</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT average_voltage, average_voltage_l1, average_voltage_l2, average_voltage_l3, max_voltage_l1, max_voltage_l2, max_voltage_l3, min_voltage_l1, min_voltage_l2, min_voltage_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND DATE(collect_time) = '2025-07-01'</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">0.9801</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">1.50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-12" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 12 详细信息</h3>
+                        <span class="close" onclick="closeModal(12)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 7月1日的电流分布</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT freeze_date, average_current, average_current_l1, average_current_l2, average_current_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND DATE(freeze_date) = '2025-07-01' ORDER BY freeze_date;</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT collect_time, average_current, average_current_l1, average_current_l2, average_current_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND DATE(collect_time) = '2025-07-01' ORDER BY collect_time</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">0.9000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">0.9000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">0.8808</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">2.50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-13" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 13 详细信息</h3>
+                        <span class="close" onclick="closeModal(13)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 7月份每天的电压分布</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT DATE(freeze_date), AVG(average_voltage), AVG(average_voltage_l1), AVG(average_voltage_l2), AVG(average_voltage_l3), MAX(max_voltage_l1), MAX(max_voltage_l2), MAX(max_voltage_l3), MIN(min_voltage_l1), MIN(min_voltage_l2), MIN(min_voltage_l3) FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND freeze_date >= '2025-07-01' AND freeze_date < '2025-08-01' GROUP BY DATE(freeze_date) ORDER BY DATE(freeze_date);</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT collect_time, average_voltage, average_voltage_l1, average_voltage_l2, average_voltage_l3, max_voltage_l1, max_voltage_l2, max_voltage_l3, min_voltage_l1, min_voltage_l2, min_voltage_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND collect_time >= '2025-07-01' AND collect_time < '2025-08-01' ORDER BY collect_time</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">0.5306</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">0.7500</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">0.7233</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">11.50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-14" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 14 详细信息</h3>
+                        <span class="close" onclick="closeModal(14)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 5月份每天的电压平均值</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT DATE(freeze_date), AVG(average_voltage) FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND DATE(freeze_date) >= '2025-05-01' AND DATE(freeze_date) < '2025-06-01' GROUP BY DATE(freeze_date) ORDER BY DATE(freeze_date)</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT collect_time, average_voltage FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND collect_time >= '2025-05-01' AND collect_time < '2025-06-01' ORDER BY collect_time</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">0.4780</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">0.6667</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">0.6381</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">4.75</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-15" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 15 详细信息</h3>
+                        <span class="close" onclick="closeModal(15)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 5月份每天的三相电压平均值</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT DATE(DATE(freeze_date)), AVG(average_voltage_l1) AS avg_voltage_l1, AVG(average_voltage_l2) AS avg_voltage_l2, AVG(average_voltage_l3) AS avg_voltage_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND DATE(freeze_date) >= '2025-05-01' AND DATE(freeze_date) < '2025-06-01' GROUP BY DATE(freeze_date) ORDER BY DATE(freeze_date);</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT collect_time, average_voltage_l1, average_voltage_l2, average_voltage_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND collect_time >= '2025-05-01' AND collect_time < '2025-06-01' ORDER BY collect_time</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">0.4971</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">0.7467</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">0.6222</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">6.25</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-16" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 16 详细信息</h3>
+                        <span class="close" onclick="closeModal(16)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 2025年每天的三相电流平均值</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT freeze_date, average_current_l1, average_current_l2, average_current_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND YEAR(freeze_date) = 2025 ORDER BY freeze_date;</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT freeze_date, average_current_l1, average_current_l2, average_current_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND YEAR(freeze_date) = 2025 ORDER BY freeze_date;</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">2.50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-17" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 17 详细信息</h3>
+                        <span class="close" onclick="closeModal(17)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 2025年每天的三相电压最大值</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT DATE(DATE(freeze_date)), MAX(max_voltage_l1), MAX(max_voltage_l2), MAX(max_voltage_l3) FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND DATE(freeze_date) >= '2025-01-01' AND DATE(freeze_date) < '2026-01-01' GROUP BY DATE(freeze_date) ORDER BY DATE(freeze_date);</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT collect_time, max_voltage_l1, max_voltage_l2, max_voltage_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND collect_time >= '2025-01-01' AND collect_time < '2026-01-01' ORDER BY collect_time</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">0.5183</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">0.7467</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">0.6729</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">6.25</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-18" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 18 详细信息</h3>
+                        <span class="close" onclick="closeModal(18)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 2025年每天的三相电压变压曲线</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT DATE (freeze_date), AVG(average_voltage_l1), AVG(average_voltage_l2), AVG(average_voltage_l3) FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND YEAR(freeze_date) = 2025 GROUP BY DATE (freeze_date) ORDER BY DATE (freeze_date)</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT collect_time, average_voltage_l1, average_voltage_l2, average_voltage_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND YEAR(collect_time) = 2025 ORDER BY collect_time</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">0.4649</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">0.7467</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">0.6945</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">5.75</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-19" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 19 详细信息</h3>
+                        <span class="close" onclick="closeModal(19)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 2025年每天的三相电流统计</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT DATE(freeze_date), AVG(average_current_l1), AVG(average_current_l2), AVG(average_current_l3) FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND DATE(freeze_date) >= '2025-01-01' AND DATE(freeze_date) < '2026-01-01' GROUP BY DATE(freeze_date) ORDER BY DATE(freeze_date)</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT collect_time, average_current_l1, average_current_l2, average_current_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND collect_time >= '2025-01-01' AND collect_time < '2026-01-01' ORDER BY collect_time</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">0.3980</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">0.7467</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">0.6916</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">6.25</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-20" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 20 详细信息</h3>
+                        <span class="close" onclick="closeModal(20)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 发生频率最高的事件是什么</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT event_name FROM dwd_dim_event_code WHERE event_code = ( SELECT event_code FROM dwd_fact_event WHERE meter_pnt_id = 80184521 GROUP BY event_code ORDER BY COUNT(*) DESC LIMIT 1 )</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT event_name FROM dwd_dim_event_code WHERE event_code = ( SELECT event_code FROM dwd_fact_event WHERE meter_pnt_id = 80184521 GROUP BY event_code ORDER BY COUNT(*) DESC LIMIT 1 )</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">6.50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-21" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 21 详细信息</h3>
+                        <span class="close" onclick="closeModal(21)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 2025年共发生了多少次262事件</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT COUNT(*) FROM dwd_fact_event WHERE meter_pnt_id = 80184521 AND event_code = 262 AND YEAR(generate_time) = 2025</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT COUNT(*) FROM dwd_fact_event WHERE meter_pnt_id = 80184521 AND event_code = 262 AND YEAR(generate_time) = 2025</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">0.7000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">3.50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-22" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 22 详细信息</h3>
+                        <span class="close" onclick="closeModal(22)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 2025年平均每个月发生多少次262事件</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT MONTH(generate_time) AS month, COUNT(*) AS event_count FROM dwd_fact_event WHERE meter_pnt_id = 80184521 AND event_code = 262 AND YEAR(generate_time) = 2025 GROUP BY MONTH(generate_time) ORDER BY month</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT MONTH(generate_time) AS month, COUNT(*) AS event_count FROM dwd_fact_event WHERE meter_pnt_id = 80184521 AND event_code = 262 AND YEAR(generate_time) = 2025 GROUP BY MONTH(generate_time) ORDER BY month</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">6.50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-23" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 23 详细信息</h3>
+                        <span class="close" onclick="closeModal(23)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 2025年平均每个月发生多少次事件编码为262事件</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT COUNT(*) / 12 AS avg_events_per_month FROM dwd_fact_event WHERE meter_pnt_id = 80184521 AND event_code = 262 AND YEAR(generate_time) = 2025</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT COUNT(*) / 12 AS avg_events_per_month FROM dwd_fact_event WHERE meter_pnt_id = 80184521 AND event_code = 262 AND YEAR(generate_time) = 2025</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">3.50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-24" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 24 详细信息</h3>
+                        <span class="close" onclick="closeModal(24)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 2025年正向有功日均用量是多少</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT AVG(energy_interval) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND YEAR(freeze_date) = 2025</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT AVG(energy_interval) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND YEAR(collect_time) = 2025</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">1.0000</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">0.9495</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">3.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-25" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 25 详细信息</h3>
+                        <span class="close" onclick="closeModal(25)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 2025年正向有功日均用量趋势</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT DATE (freeze_date), AVG(active_energy_import_interval) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND YEAR(freeze_date) = 2025 GROUP BY DATE (freeze_date) ORDER BY DATE (freeze_date)</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT collect_time, energy_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND YEAR(collect_time) = 2025 ORDER BY collect_time</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">0.2467</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">0.5667</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">0.5634</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">4.25</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-26" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 26 详细信息</h3>
+                        <span class="close" onclick="closeModal(26)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 今年7月周末和非周末不同相位的日均电流</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT DATE(freeze_date), CASE WHEN DAYOFWEEK(DATE(freeze_date)) IN (1, 7) THEN 'weekend' ELSE 'weekday' END AS day_type, AVG(average_current_l1) AS avg_current_l1, AVG(average_current_l2) AS avg_current_l2, AVG(average_current_l3) AS avg_current_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND YEAR(DATE(freeze_date)) = YEAR(CURDATE()) AND MONTH(DATE(freeze_date)) = 7 GROUP BY DATE(freeze_date), CASE WHEN DAYOFWEEK(DATE(freeze_date)) IN (1, 7) THEN 'weekend' ELSE 'weekday' END ORDER BY DATE(freeze_date)</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT collect_time, CASE WHEN DAYOFWEEK(collect_time) IN (1, 7) THEN 'weekend' ELSE 'weekday' END AS day_type, AVG(average_current_l1) AS avg_current_l1, AVG(average_current_l2) AS avg_current_l2, AVG(average_current_l3) AS avg_current_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND YEAR(collect_time) = YEAR(CURDATE()) AND MONTH(collect_time) = 7 GROUP BY collect_time, CASE WHEN DAYOFWEEK(collect_time) IN (1, 7) THEN 'weekend' ELSE 'weekday' END ORDER BY collect_time</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">0.5333</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">0.8500</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">0.8274</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">9.50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="modal-27" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>记录 27 详细信息</h3>
+                        <span class="close" onclick="closeModal(27)">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="detail-section">
+                            <h4>🤔 用户问题</h4>
+                            <p class="question-text">测量点80184521 今年7月不同相位的24小时分布图</p>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>✅ 期望SQL</h4>
+                            <pre class="sql-code expect-sql">SELECT DATE(freeze_date), AVG(average_voltage_l1), AVG(average_voltage_l2), AVG(average_voltage_l3), AVG(average_current_l1), AVG(average_current_l2), AVG(average_current_l3) FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND DATE(freeze_date) >= '2025-07-01 00:00:00' AND DATE(freeze_date) < '2025-08-01 00:00:00' GROUP BY DATE(freeze_date) ORDER BY DATE(freeze_date)</pre>
+                        </div>
+                        
+                        <div class="detail-section">
+                            <h4>🔄 实际SQL</h4>
+                            <pre class="sql-code actual-sql">SELECT collect_time, average_voltage_l1, average_voltage_l2, average_voltage_l3, average_current_l1, average_current_l2, average_current_l3, power_factor_l1, power_factor_l2, power_factor_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND collect_time >= '2024-07-01 00:00:00' AND collect_time < '2024-08-01 00:00:00' ORDER BY collect_time</pre>
+                        </div>
+                        
+                        <div class="metrics-row">
+                            <div class="metric-item">
+                                <span class="metric-name">结果集相似度:</span>
+                                <span class="metric-value">0.4481</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">结构相似度:</span>
+                                <span class="metric-value">0.7303</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">内容相似度:</span>
+                                <span class="metric-value">0.6295</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-name">SQL复杂度:</span>
+                                <span class="metric-value">8.50</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        
+        <section class="insights-section">
+            <h2>💡 评估洞察</h2>
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <h3>🏆 最佳案例</h3>
+                    <p><strong>记录 2</strong></p>
+                    <p>相似度: 1.0000</p>
+                    <p class="insight-question">测量点80184521 最近三个月日结正向有功用量有多少天是0用量...</p>
+                </div>
+                
+                <div class="insight-card">
+                    <h3>⚠️ 待改进案例</h3>
+                    <p><strong>记录 25</strong></p>
+                    <p>相似度: 0.2467</p>
+                    <p class="insight-question">测量点80184521 2025年正向有功日均用量趋势...</p>
+                </div>
+                
+                <div class="insight-card">
+                    <h3>📊 质量评估</h3>
+                    <p>整体质量: <strong>良好</strong></p>
+                    <p>高相似度占比: 63.0%</p>
+                    <p>建议: 优化低相似度案例</p>
+                </div>
+                
+                <div class="insight-card">
+                    <h3>🔧 复杂度分析</h3>
+                    <p>平均复杂度: 5.22</p>
+                    <p>高复杂度案例: 14 个</p>
+                    <p>高复杂度平均相似度: 0.7422</p>
+                </div>
+            </div>
+        </section>
+        
+        
+        <footer class="report-footer">
+            <p>© 2024 NL2SQL Evaluation Framework - Powered by Result-set Similarity Algorithm</p>
+        </footer>
+    </div>
+    
+    <script>
+        
+        function showDetail(recordId) {
+            document.getElementById('modal-' + recordId).style.display = 'block';
+        }
+        
+        function closeModal(recordId) {
+            document.getElementById('modal-' + recordId).style.display = 'none';
+        }
+        
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+        
+        // ESC键关闭模态框
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const modals = document.querySelectorAll('.modal');
+                modals.forEach(modal => {
+                    modal.style.display = 'none';
+                });
+            }
+        });
+        
+    </script>
+</body>
+</html>
+        

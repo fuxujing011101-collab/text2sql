@@ -1,0 +1,186 @@
+[
+  {
+    "db_id": "default_db",
+    "query": "SELECT freeze_date, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY freeze_date DESC",
+    "query_toks": [
+      "SELECT",
+      "freeze_date",
+      ",",
+      "active_energy_import_interval",
+      "AS",
+      "active_energy_import_daily",
+      "FROM",
+      "dwd_fact_daily",
+      "WHERE",
+      "meter_pnt_id",
+      "=",
+      "80184521",
+      "AND",
+      "freeze_date",
+      ">=",
+      "DATE_SUB",
+      "(",
+      "CURDATE",
+      "(",
+      ")",
+      ",",
+      "INTERVAL",
+      "3",
+      "MONTH",
+      ")",
+      "ORDER",
+      "BY",
+      "freeze_date",
+      "DESC"
+    ],
+    "query_toks_no_value": [
+      "select",
+      "freeze_date",
+      ",",
+      "active_energy_import_interval",
+      "as",
+      "active_energy_import_daily",
+      "from",
+      "dwd_fact_daily",
+      "where",
+      "meter_pnt_id",
+      "=",
+      "value",
+      "and",
+      "freeze_date",
+      ">=",
+      "date_sub",
+      "(",
+      "curdate",
+      "(",
+      ")",
+      ",",
+      "interval",
+      "value",
+      "month",
+      ")",
+      "order",
+      "by",
+      "freeze_date",
+      "desc"
+    ],
+    "question": "测量点80184521最近三个月日结正向有功用量数据是多少?",
+    "question_toks": [
+      "测量点",
+      "80184521",
+      "最近",
+      "三个月",
+      "日结",
+      "正向",
+      "有功",
+      "用量",
+      "数据",
+      "是",
+      "多少",
+      "?"
+    ],
+    "sql": {
+      "from": {
+        "table_units": [
+          [
+            "table_unit",
+            0
+          ]
+        ],
+        "conds": []
+      },
+      "select": [
+        false,
+        [
+          [
+            0,
+            [
+              0,
+              [
+                0,
+                1,
+                false
+              ],
+              null
+            ]
+          ],
+          [
+            0,
+            [
+              0,
+              [
+                0,
+                2,
+                false
+              ],
+              null
+            ]
+          ]
+        ]
+      ],
+      "where": [
+        [
+          false,
+          2,
+          [
+            0,
+            [
+              0,
+              3,
+              false
+            ],
+            null
+          ],
+          80184521,
+          null
+        ],
+        "and",
+        [
+          false,
+          5,
+          [
+            0,
+            [
+              0,
+              1,
+              false
+            ],
+            null
+          ],
+          [
+            "DATE_SUB",
+            [
+              "CURDATE"
+            ],
+            [
+              "INTERVAL",
+              3,
+              "MONTH"
+            ]
+          ],
+          null
+        ]
+      ],
+      "groupBy": [],
+      "having": [],
+      "orderBy": [
+        "desc",
+        [
+          [
+            0,
+            [
+              0,
+              1,
+              false
+            ],
+            null
+          ]
+        ]
+      ],
+      "limit": null,
+      "intersect": null,
+      "union": null,
+      "except": null
+    }
+  }
+]

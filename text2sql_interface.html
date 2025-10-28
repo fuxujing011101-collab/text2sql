@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text2SQL 可视化界面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 20px;
+        }
+
+        .section {
+            margin-bottom: 20px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            background: #fafafa;
+        }
+
+        .section-title {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: #4facfe;
+            margin-right: 8px;
+            border-radius: 2px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 2px rgba(79, 172, 254, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+        }
+
+        .sql-editor {
+            width: 100%;
+            min-height: 120px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            background: #f8f9fa;
+            resize: vertical;
+        }
+
+        .sql-editor:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 2px rgba(79, 172, 254, 0.1);
+        }
+
+        .result-container {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 15px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ddd;
+            border-top: 2px solid #4facfe;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #ffe6e6;
+            color: #d63031;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 4px solid #d63031;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        .success {
+            background: #e6ffe6;
+            color: #00b894;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 4px solid #00b894;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        .status-connected {
+            background: #00b894;
+        }
+
+        .status-disconnected {
+            background: #d63031;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        /* 两列布局 */
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* 历史记录样式优化 */
+        .history-item {
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            border-left: 3px solid;
+            font-size: 13px;
+        }
+
+        .history-success {
+            background: #e6ffe6;
+            border-left-color: #00b894;
+        }
+
+        .history-error {
+            background: #ffe6e6;
+            border-left-color: #d63031;
+        }
+
+        .evaluation-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        
+        .evaluation-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .stat-label {
+            font-weight: 500;
+            color: #666;
+        }
+        
+        .stat-value {
+            font-weight: bold;
+            color: #2c5aa0;
+        }
+        
+        .evaluation-note {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 15px;
+            }
+            
+            .header {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Text2SQL 可视化界面</h1>
+            <p>输入自然语言问题，生成SQL查询语句</p>
+        </div>
+
+        <div class="main-content">
+            <!-- 问题输入区域 -->
+            <div class="section full-width">
+                <div class="section-title">问题输入</div>
+                <div class="input-group">
+                    <label for="userQuestion">请输入您的问题：</label>
+                    <textarea id="userQuestion" rows="2" placeholder="例如：测量点80184521最近三个月日结正向有功用量有多少天是0用量"></textarea>
+                </div>
+                <button class="btn" onclick="generateSQL()">生成SQL</button>
+                <div class="loading" id="loading">正在生成SQL...</div>
+            </div>
+
+            <!-- SQL显示和编辑区域 - 两列布局 -->
+            <div class="two-column">
+                <!-- 生成的SQL -->
+                <div class="section">
+                    <div class="section-title">生成的SQL (actual_sql)</div>
+                    <div class="input-group">
+                        <textarea id="actualSQL" class="sql-editor" placeholder="生成的SQL将显示在这里..."></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="executeSQL('actual')">执行预览</button>
+                        <button class="btn" onclick="copyToExpected()">复制到期望SQL</button>
+                    </div>
+                    <div id="actualResult" class="result-container" style="display: none;"></div>
+                </div>
+
+                <!-- 期望SQL -->
+                <div class="section">
+                    <div class="section-title">期望SQL (expect_sql)</div>
+                    <div class="input-group">
+                        <textarea id="expectedSQL" class="sql-editor" placeholder="请编辑确认后的SQL..."></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-secondary" onclick="executeSQL('expected')">执行预览</button>
+                        <button class="btn btn-success" onclick="saveRecord()">保存记录</button>
+                    </div>
+                    <div id="expectedResult" class="result-container" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- 底部信息区域 - 两列布局 -->
+            <div class="two-column">
+                <!-- 数据库连接状态 -->
+                <div class="section">
+                    <div class="section-title">数据库连接状态</div>
+                    <p>
+                        <span class="status-indicator status-disconnected" id="dbStatus"></span>
+                        <span id="dbStatusText">未连接</span>
+                    </p>
+                    <button class="btn" onclick="testConnection()">测试连接</button>
+                </div>
+
+                <!-- NL2SQL评估 -->
+                <div class="section">
+                    <div class="section-title">📊 NL2SQL评估</div>
+                    <div class="button-group">
+                        <button onclick="evaluateCSV()" class="btn btn-secondary">评估CSV文件</button>
+                        <button onclick="generateHTMLReport()" class="btn btn-success">生成HTML报告</button>
+                        <button onclick="viewReport()" class="btn">查看报告</button>
+                    </div>
+                    <div id="evaluationResult" style="max-height: 200px; overflow-y: auto;"></div>
+                </div>
+            </div>
+
+            <!-- 操作历史记录 -->
+            <div class="section full-width">
+                <div class="section-title">📋 操作历史</div>
+                <div id="history" style="max-height: 300px; overflow-y: auto;">
+                    <!-- 历史记录将在这里显示 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API配置
+        const API_CONFIG = {
+            url: 'http://10.32.233.31:32210/api/text2sql/generate',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer fixed_access_token_123456'
+            }
+        };
+
+        // 数据库配置（从config.py读取）
+        const DB_CONFIG = {
+            host: '10.32.233.90',
+            port: 32202,
+            user: 'root',
+            password: 'Kaifa@123',
+            database: 'dw'
+        };
+
+        // 生成SQL
+        async function generateSQL() {
+            const question = document.getElementById('userQuestion').value.trim();
+            if (!question) {
+                alert('请输入问题');
+                return;
+            }
+
+            const loading = document.getElementById('loading');
+            const actualSQL = document.getElementById('actualSQL');
+            
+            loading.style.display = 'block';
+            actualSQL.value = '';
+
+            try {
+                const response = await fetch('/api/generate-sql', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        userQuestion: question
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP错误: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.success && data.sql) {
+                    actualSQL.value = data.sql;
+                    addToHistory('生成SQL', `问题: ${question}`, '成功');
+                } else {
+                    throw new Error(data.error || 'API返回数据格式错误');
+                }
+
+            } catch (error) {
+                console.error('生成SQL失败:', error);
+                showError('actualResult', `生成SQL失败: ${error.message}`);
+                addToHistory('生成SQL', `问题: ${question}`, '失败');
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        // 执行SQL预览
+        async function executeSQL(type) {
+            const sqlTextarea = document.getElementById(type === 'actual' ? 'actualSQL' : 'expectedSQL');
+            const resultDiv = document.getElementById(type === 'actual' ? 'actualResult' : 'expectedResult');
+            
+            const sql = sqlTextarea.value.trim();
+            if (!sql) {
+                alert('请输入SQL语句');
+                return;
+            }
+
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<div class="loading">正在执行SQL...</div>';
+
+            try {
+                // 这里需要调用后端API执行SQL
+                const response = await fetch('/api/execute-sql', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        sql: sql,
+                        config: DB_CONFIG
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`执行失败: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResults(resultDiv, data.results);
+                    addToHistory('执行SQL', sql.substring(0, 50) + '...', '成功');
+                } else {
+                    throw new Error(data.error || '执行失败');
+                }
+
+            } catch (error) {
+                console.error('执行SQL失败:', error);
+                showError(resultDiv, `执行SQL失败: ${error.message}`);
+                addToHistory('执行SQL', sql.substring(0, 50) + '...', '失败');
+            }
+        }
+
+        // 复制到期望SQL
+        function copyToExpected() {
+            const actualSQL = document.getElementById('actualSQL').value;
+            const expectedSQL = document.getElementById('expectedSQL');
+            expectedSQL.value = actualSQL;
+            addToHistory('复制SQL', '从生成SQL复制到期望SQL', '成功');
+        }
+
+        // 保存记录到CSV
+        async function saveRecord() {
+            const question = document.getElementById('userQuestion').value.trim();
+            const actualSQL = document.getElementById('actualSQL').value.trim();
+            const expectedSQL = document.getElementById('expectedSQL').value.trim();
+
+            if (!question || !actualSQL || !expectedSQL) {
+                alert('请确保问题、生成SQL和期望SQL都已填写');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/save-record', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        user_question: question,
+                        actual_sql: actualSQL,
+                        expect_sql: expectedSQL
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`保存失败: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showSuccess('保存成功！记录已添加到CSV文件中');
+                    addToHistory('保存记录', `问题: ${question}`, '成功');
+                    
+                    // 清空表单
+                    document.getElementById('userQuestion').value = '';
+                    document.getElementById('actualSQL').value = '';
+                    document.getElementById('expectedSQL').value = '';
+                    document.getElementById('actualResult').style.display = 'none';
+                    document.getElementById('expectedResult').style.display = 'none';
+                } else {
+                    throw new Error(data.error || '保存失败');
+                }
+
+            } catch (error) {
+                console.error('保存记录失败:', error);
+                alert(`保存记录失败: ${error.message}`);
+                addToHistory('保存记录', `问题: ${question}`, '失败');
+            }
+        }
+
+        // 测试数据库连接
+        async function testConnection() {
+            const statusIndicator = document.getElementById('dbStatus');
+            const statusText = document.getElementById('dbStatusText');
+            
+            statusText.textContent = '连接中...';
+            
+            try {
+                const response = await fetch('/api/test-connection', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(DB_CONFIG)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`连接失败: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    statusIndicator.className = 'status-indicator status-connected';
+                    statusText.textContent = '已连接';
+                    addToHistory('测试连接', '数据库连接', '成功');
+                } else {
+                    throw new Error(data.error || '连接失败');
+                }
+
+            } catch (error) {
+                console.error('数据库连接失败:', error);
+                statusIndicator.className = 'status-indicator status-disconnected';
+                statusText.textContent = '连接失败';
+                addToHistory('测试连接', '数据库连接', '失败');
+            }
+        }
+
+        // 显示查询结果
+        function displayResults(container, results) {
+            if (!results || results.length === 0) {
+                container.innerHTML = '<div class="success">查询执行成功，但没有返回数据</div>';
+                return;
+            }
+
+            const columns = Object.keys(results[0]);
+            let html = '<div class="success">查询执行成功</div>';
+            html += '<div class="table-container">';
+            html += '<table>';
+            html += '<thead><tr>';
+            
+            columns.forEach(col => {
+                html += `<th>${col}</th>`;
+            });
+            
+            html += '</tr></thead><tbody>';
+            
+            results.forEach(row => {
+                html += '<tr>';
+                columns.forEach(col => {
+                    html += `<td>${row[col] || ''}</td>`;
+                });
+                html += '</tr>';
+            });
+            
+            html += '</tbody></table></div>';
+            container.innerHTML = html;
+        }
+
+        // 显示错误信息
+        function showError(container, message) {
+            if (typeof container === 'string') {
+                container = document.getElementById(container);
+            }
+            container.innerHTML = `<div class="error">${message}</div>`;
+            container.style.display = 'block';
+        }
+
+        // 显示成功信息
+        function showSuccess(message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success';
+            successDiv.textContent = message;
+            successDiv.style.position = 'fixed';
+            successDiv.style.top = '20px';
+            successDiv.style.right = '20px';
+            successDiv.style.zIndex = '1000';
+            
+            document.body.appendChild(successDiv);
+            
+            setTimeout(() => {
+                document.body.removeChild(successDiv);
+            }, 3000);
+        }
+
+        // 添加到历史记录
+        function addToHistory(action, details, status) {
+            const historyDiv = document.getElementById('history');
+            const timestamp = new Date().toLocaleString();
+            
+            const historyItem = document.createElement('div');
+            historyItem.className = `history-item ${status === '成功' ? 'history-success' : 'history-error'}`;
+            
+            historyItem.innerHTML = `
+                <strong>${action}</strong> - ${status}<br>
+                <small>${details}</small><br>
+                <small style="color: #666;">${timestamp}</small>
+            `;
+            
+            historyDiv.insertBefore(historyItem, historyDiv.firstChild);
+            
+            // 只保留最近8条记录
+            while (historyDiv.children.length > 8) {
+                historyDiv.removeChild(historyDiv.lastChild);
+            }
+        }
+
+        // NL2SQL评估功能
+        async function evaluateCSV() {
+            const resultDiv = document.getElementById('evaluationResult');
+            resultDiv.innerHTML = '<div class="loading">🔄 正在评估CSV文件...</div>';
+            
+            try {
+                const response = await fetch('/api/evaluate-csv', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        csv_file_path: 'example/test.csv'
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const summary = result.report.evaluation_summary;
+                    resultDiv.innerHTML = `
+                        <div class="evaluation-success">
+                            <h4>✅ 评估完成</h4>
+                            <div class="evaluation-stats">
+                                <div class="stat-item">
+                                    <span class="stat-label">总记录数:</span>
+                                    <span class="stat-value">${summary.total_records}</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">精确匹配率:</span>
+                                    <span class="stat-value">${(summary.exact_match_rate * 100).toFixed(2)}%</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">平均结果集相似度:</span>
+                                    <span class="stat-value">${summary.average_result_set_similarity.toFixed(4)}</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">平均结构相似度:</span>
+                                    <span class="stat-value">${summary.average_structure_similarity.toFixed(4)}</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">高相似度占比:</span>
+                                    <span class="stat-value">${(summary.similarity_distribution.high_similarity_rate * 100).toFixed(1)}%</span>
+                                </div>
+                            </div>
+                            <p class="evaluation-note">📄 JSON报告已保存: ${result.report_file}</p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ 评估失败: ${result.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ 评估失败: ${error.message}</div>`;
+            }
+        }
+        
+        async function generateHTMLReport() {
+            const resultDiv = document.getElementById('evaluationResult');
+            resultDiv.innerHTML = '<div class="loading">🔄 正在生成HTML报告...</div>';
+            
+            try {
+                const response = await fetch('/api/generate-html-report', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        json_report_path: 'latest_evaluation_report.json',
+                        html_output_path: 'latest_evaluation_report.html'
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultDiv.innerHTML = `
+                        <div class="evaluation-success">
+                            <h4>✅ HTML报告生成成功</h4>
+                            <p>📄 报告文件: ${result.html_file}</p>
+                            <button onclick="viewReport()" class="btn btn-primary">查看报告</button>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ 生成失败: ${result.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ 生成失败: ${error.message}</div>`;
+            }
+        }
+        
+        function viewReport() {
+            // 在新窗口中打开HTML报告
+            window.open('/latest_evaluation_report.html', '_blank');
+        }
+
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 可以在这里添加初始化代码
+            addToHistory('系统启动', 'Text2SQL界面已加载', '成功');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,426 @@
+{
+  "summary": {
+    "total_count": 7,
+    "exact_match": {
+      "correct_count": 3,
+      "accuracy": 0.42857142857142855
+    },
+    "execution_accuracy": {
+      "correct_count": 5,
+      "accuracy": 0.7142857142857143
+    },
+    "both_correct": {
+      "correct_count": 3,
+      "accuracy": 0.42857142857142855
+    },
+    "evaluation_timestamp": "2025-10-24T14:24:42.792321"
+  },
+  "detailed_results": [
+    {
+      "index": 0,
+      "question": "测量点80184521最近三个月日结正向有功用量数据是多少?",
+      "predicted_sql": "SELECT freeze_date, collect_time, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521   AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY collect_time DESC",
+      "expected_sql": "SELECT freeze_date, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY freeze_date DESC",
+      "exact_match": false,
+      "execution_match": false,
+      "em_details": {
+        "index": 0,
+        "predicted_sql": "SELECT freeze_date, collect_time, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521   AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY collect_time DESC",
+        "expected_sql": "SELECT freeze_date, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY freeze_date DESC",
+        "normalized_predicted": "SELECT freeze_date, collect_time, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date > = DATE_SUB(CURDATE(), INTERVAL 3 MONTH)ORDER BY collect_time DESC",
+        "normalized_expected": "SELECT freeze_date, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date > = DATE_SUB(CURDATE(), INTERVAL 3 MONTH)ORDER BY freeze_date DESC",
+        "exact_match": false
+      },
+      "ex_details": {
+        "execution_match": false,
+        "expected_success": true,
+        "predicted_success": true,
+        "expected_error": null,
+        "predicted_error": null,
+        "expected_result_hash": "fbbd6e51d0d13dbdcb168d2d1b81e36e",
+        "predicted_result_hash": "a339bcb41a1479b19d966679ad13bd9c",
+        "result_comparison": {
+          "expected_rows": 8,
+          "predicted_rows": 8
+        },
+        "index": 0,
+        "predicted_sql": "SELECT freeze_date, collect_time, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521   AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY collect_time DESC",
+        "expected_sql": "SELECT freeze_date, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY freeze_date DESC"
+      }
+    },
+    {
+      "index": 1,
+      "question": "测量点80184521最近三个月日结正向有功用量有多少天是0用量",
+      "predicted_sql": "SELECT COUNT(*) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) AND active_energy_import_interval = 0",
+      "expected_sql": "SELECT COUNT(*) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) AND active_energy_import_interval = 0",
+      "exact_match": true,
+      "execution_match": true,
+      "em_details": {
+        "index": 1,
+        "predicted_sql": "SELECT COUNT(*) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) AND active_energy_import_interval = 0",
+        "expected_sql": "SELECT COUNT(*) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) AND active_energy_import_interval = 0",
+        "normalized_predicted": "SELECT COUNT(*)FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date > = DATE_SUB(CURDATE(), INTERVAL 3 MONTH)AND active_energy_import_interval = 0",
+        "normalized_expected": "SELECT COUNT(*)FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date > = DATE_SUB(CURDATE(), INTERVAL 3 MONTH)AND active_energy_import_interval = 0",
+        "exact_match": true
+      },
+      "ex_details": {
+        "execution_match": true,
+        "expected_success": true,
+        "predicted_success": true,
+        "expected_error": null,
+        "predicted_error": null,
+        "expected_result_hash": "bf9bf5764a774215ed66bcee880cec66",
+        "predicted_result_hash": "bf9bf5764a774215ed66bcee880cec66",
+        "result_comparison": {
+          "expected_rows": 1,
+          "predicted_rows": 1
+        },
+        "index": 1,
+        "predicted_sql": "SELECT COUNT(*) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) AND active_energy_import_interval = 0",
+        "expected_sql": "SELECT COUNT(*) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) AND active_energy_import_interval = 0"
+      }
+    },
+    {
+      "index": 2,
+      "question": "测量点80184521最近半年日结正向有功用量数据是多少",
+      "predicted_sql": "SELECT collect_time, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND collect_time >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND collect_time < CURDATE() ORDER BY collect_time DESC",
+      "expected_sql": "SELECT freeze_date, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND freeze_date < CURDATE() ORDER BY freeze_date DESC;",
+      "exact_match": false,
+      "execution_match": false,
+      "em_details": {
+        "index": 2,
+        "predicted_sql": "SELECT collect_time, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND collect_time >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND collect_time < CURDATE() ORDER BY collect_time DESC",
+        "expected_sql": "SELECT freeze_date, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND freeze_date < CURDATE() ORDER BY freeze_date DESC;",
+        "normalized_predicted": "SELECT collect_time, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND collect_time > = DATE_SUB(CURDATE(), INTERVAL 6 MONTH)AND collect_time < CURDATE()ORDER BY collect_time DESC",
+        "normalized_expected": "SELECT freeze_date, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date > = DATE_SUB(CURDATE(), INTERVAL 6 MONTH)AND freeze_date < CURDATE()ORDER BY freeze_date DESC;",
+        "exact_match": false
+      },
+      "ex_details": {
+        "execution_match": false,
+        "expected_success": true,
+        "predicted_success": true,
+        "expected_error": null,
+        "predicted_error": null,
+        "expected_result_hash": "e39afb3e187c3b0df17d4cbbc8bcdd58",
+        "predicted_result_hash": "7f1c13536b5a600c22686149817b1392",
+        "result_comparison": {
+          "expected_rows": 96,
+          "predicted_rows": 96
+        },
+        "index": 2,
+        "predicted_sql": "SELECT collect_time, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND collect_time >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND collect_time < CURDATE() ORDER BY collect_time DESC",
+        "expected_sql": "SELECT freeze_date, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND freeze_date < CURDATE() ORDER BY freeze_date DESC;"
+      }
+    },
+    {
+      "index": 3,
+      "question": "测量点80184521最近半年日结正向有功用量按月度汇总",
+      "predicted_sql": "SELECT DATE_FORMAT(freeze_date, '%Y-%m') AS month, SUM(active_energy_import_interval) AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) AND freeze_date < CURRENT_DATE() GROUP BY DATE_FORMAT(freeze_date, '%Y-%m') ORDER BY month",
+      "expected_sql": "SELECT DATE_FORMAT(freeze_date, '%Y-%m') AS month, SUM(active_energy_import_interval) AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) AND freeze_date < CURRENT_DATE() GROUP BY DATE_FORMAT(freeze_date, '%Y-%m') ORDER BY month",
+      "exact_match": true,
+      "execution_match": true,
+      "em_details": {
+        "index": 3,
+        "predicted_sql": "SELECT DATE_FORMAT(freeze_date, '%Y-%m') AS month, SUM(active_energy_import_interval) AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) AND freeze_date < CURRENT_DATE() GROUP BY DATE_FORMAT(freeze_date, '%Y-%m') ORDER BY month",
+        "expected_sql": "SELECT DATE_FORMAT(freeze_date, '%Y-%m') AS month, SUM(active_energy_import_interval) AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) AND freeze_date < CURRENT_DATE() GROUP BY DATE_FORMAT(freeze_date, '%Y-%m') ORDER BY month",
+        "normalized_predicted": "SELECT DATE_FORMAT(freeze_date, '%Y-%m')AS MONTH, SUM(active_energy_import_interval)AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date > = DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH)AND freeze_date < CURRENT_DATE()GROUP BY DATE_FORMAT(freeze_date, '%Y-%m')ORDER BY MONTH",
+        "normalized_expected": "SELECT DATE_FORMAT(freeze_date, '%Y-%m')AS MONTH, SUM(active_energy_import_interval)AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date > = DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH)AND freeze_date < CURRENT_DATE()GROUP BY DATE_FORMAT(freeze_date, '%Y-%m')ORDER BY MONTH",
+        "exact_match": true
+      },
+      "ex_details": {
+        "execution_match": true,
+        "expected_success": true,
+        "predicted_success": true,
+        "expected_error": null,
+        "predicted_error": null,
+        "expected_result_hash": "e3f007e34711a9f8d0b1fcef8d4b0dee",
+        "predicted_result_hash": "e3f007e34711a9f8d0b1fcef8d4b0dee",
+        "result_comparison": {
+          "expected_rows": 4,
+          "predicted_rows": 4
+        },
+        "index": 3,
+        "predicted_sql": "SELECT DATE_FORMAT(freeze_date, '%Y-%m') AS month, SUM(active_energy_import_interval) AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) AND freeze_date < CURRENT_DATE() GROUP BY DATE_FORMAT(freeze_date, '%Y-%m') ORDER BY month",
+        "expected_sql": "SELECT DATE_FORMAT(freeze_date, '%Y-%m') AS month, SUM(active_energy_import_interval) AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) AND freeze_date < CURRENT_DATE() GROUP BY DATE_FORMAT(freeze_date, '%Y-%m') ORDER BY month"
+      }
+    },
+    {
+      "index": 4,
+      "question": "测量点80184521展示下测量点相关信息",
+      "predicted_sql": "SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521",
+      "expected_sql": "SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521",
+      "exact_match": true,
+      "execution_match": true,
+      "em_details": {
+        "index": 4,
+        "predicted_sql": "SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521",
+        "expected_sql": "SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521",
+        "normalized_predicted": "SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521",
+        "normalized_expected": "SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521",
+        "exact_match": true
+      },
+      "ex_details": {
+        "execution_match": true,
+        "expected_success": true,
+        "predicted_success": true,
+        "expected_error": null,
+        "predicted_error": null,
+        "expected_result_hash": "e5337dca711866668f8cb43c7461676b",
+        "predicted_result_hash": "e5337dca711866668f8cb43c7461676b",
+        "result_comparison": {
+          "expected_rows": 1,
+          "predicted_rows": 1
+        },
+        "index": 4,
+        "predicted_sql": "SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521",
+        "expected_sql": "SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521"
+      }
+    },
+    {
+      "index": 5,
+      "question": "测量点80184521最近半年发生最多的事件是什么",
+      "predicted_sql": "SELECT event_name FROM dwd_fact_event fe JOIN dwd_dim_event_code ec ON fe.event_code = ec.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY COUNT(*) DESC LIMIT 1",
+      "expected_sql": "SELECT event_name FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY COUNT(*) DESC LIMIT 1;",
+      "exact_match": false,
+      "execution_match": true,
+      "em_details": {
+        "index": 5,
+        "predicted_sql": "SELECT event_name FROM dwd_fact_event fe JOIN dwd_dim_event_code ec ON fe.event_code = ec.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY COUNT(*) DESC LIMIT 1",
+        "expected_sql": "SELECT event_name FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY COUNT(*) DESC LIMIT 1;",
+        "normalized_predicted": "SELECT event_name FROM dwd_fact_event fe JOIN dwd_dim_event_code ec ON fe.event_code = ec.event_code WHERE meter_pnt_id = 80184521 AND generate_time > = DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH)GROUP BY event_name ORDER BY COUNT(*)DESC LIMIT 1",
+        "normalized_expected": "SELECT event_name FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE meter_pnt_id = 80184521 AND generate_time > = DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH)GROUP BY event_name ORDER BY COUNT(*)DESC LIMIT 1;",
+        "exact_match": false
+      },
+      "ex_details": {
+        "execution_match": true,
+        "expected_success": true,
+        "predicted_success": true,
+        "expected_error": null,
+        "predicted_error": null,
+        "expected_result_hash": "0523ec0b6dbf5f4d00e3885a7075ca22",
+        "predicted_result_hash": "0523ec0b6dbf5f4d00e3885a7075ca22",
+        "result_comparison": {
+          "expected_rows": 1,
+          "predicted_rows": 1
+        },
+        "index": 5,
+        "predicted_sql": "SELECT event_name FROM dwd_fact_event fe JOIN dwd_dim_event_code ec ON fe.event_code = ec.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY COUNT(*) DESC LIMIT 1",
+        "expected_sql": "SELECT event_name FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY COUNT(*) DESC LIMIT 1;"
+      }
+    },
+    {
+      "index": 6,
+      "question": "测量点80184521最近半年发生最多的事件是什么，发生了多少次",
+      "predicted_sql": "SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event fe JOIN dwd_dim_event_code dc ON fe.event_code = dc.event_code WHERE fe.meter_pnt_id = 80184521 AND fe.generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 1",
+      "expected_sql": "SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE dfe.meter_pnt_id = 80184521 AND dfe.generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 1",
+      "exact_match": false,
+      "execution_match": true,
+      "em_details": {
+        "index": 6,
+        "predicted_sql": "SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event fe JOIN dwd_dim_event_code dc ON fe.event_code = dc.event_code WHERE fe.meter_pnt_id = 80184521 AND fe.generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 1",
+        "expected_sql": "SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE dfe.meter_pnt_id = 80184521 AND dfe.generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 1",
+        "normalized_predicted": "SELECT event_name, COUNT(*)AS event_count FROM dwd_fact_event fe JOIN dwd_dim_event_code dc ON fe.event_code = dc.event_code WHERE fe.meter_pnt_id = 80184521 AND fe.generate_time > = DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH)GROUP BY event_name ORDER BY event_count DESC LIMIT 1",
+        "normalized_expected": "SELECT event_name, COUNT(*)AS event_count FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE dfe.meter_pnt_id = 80184521 AND dfe.generate_time > = DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH)GROUP BY event_name ORDER BY event_count DESC LIMIT 1",
+        "exact_match": false
+      },
+      "ex_details": {
+        "execution_match": true,
+        "expected_success": true,
+        "predicted_success": true,
+        "expected_error": null,
+        "predicted_error": null,
+        "expected_result_hash": "5765738697edcb25f5d00f6fa9bb5b53",
+        "predicted_result_hash": "5765738697edcb25f5d00f6fa9bb5b53",
+        "result_comparison": {
+          "expected_rows": 1,
+          "predicted_rows": 1
+        },
+        "index": 6,
+        "predicted_sql": "SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event fe JOIN dwd_dim_event_code dc ON fe.event_code = dc.event_code WHERE fe.meter_pnt_id = 80184521 AND fe.generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 1",
+        "expected_sql": "SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE dfe.meter_pnt_id = 80184521 AND dfe.generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 1"
+      }
+    }
+  ],
+  "em_results": {
+    "total_count": 7,
+    "correct_count": 3,
+    "accuracy": 0.42857142857142855,
+    "results": [
+      {
+        "index": 0,
+        "predicted_sql": "SELECT freeze_date, collect_time, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521   AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY collect_time DESC",
+        "expected_sql": "SELECT freeze_date, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY freeze_date DESC",
+        "normalized_predicted": "SELECT freeze_date, collect_time, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date > = DATE_SUB(CURDATE(), INTERVAL 3 MONTH)ORDER BY collect_time DESC",
+        "normalized_expected": "SELECT freeze_date, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date > = DATE_SUB(CURDATE(), INTERVAL 3 MONTH)ORDER BY freeze_date DESC",
+        "exact_match": false
+      },
+      {
+        "index": 1,
+        "predicted_sql": "SELECT COUNT(*) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) AND active_energy_import_interval = 0",
+        "expected_sql": "SELECT COUNT(*) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) AND active_energy_import_interval = 0",
+        "normalized_predicted": "SELECT COUNT(*)FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date > = DATE_SUB(CURDATE(), INTERVAL 3 MONTH)AND active_energy_import_interval = 0",
+        "normalized_expected": "SELECT COUNT(*)FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date > = DATE_SUB(CURDATE(), INTERVAL 3 MONTH)AND active_energy_import_interval = 0",
+        "exact_match": true
+      },
+      {
+        "index": 2,
+        "predicted_sql": "SELECT collect_time, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND collect_time >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND collect_time < CURDATE() ORDER BY collect_time DESC",
+        "expected_sql": "SELECT freeze_date, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND freeze_date < CURDATE() ORDER BY freeze_date DESC;",
+        "normalized_predicted": "SELECT collect_time, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND collect_time > = DATE_SUB(CURDATE(), INTERVAL 6 MONTH)AND collect_time < CURDATE()ORDER BY collect_time DESC",
+        "normalized_expected": "SELECT freeze_date, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date > = DATE_SUB(CURDATE(), INTERVAL 6 MONTH)AND freeze_date < CURDATE()ORDER BY freeze_date DESC;",
+        "exact_match": false
+      },
+      {
+        "index": 3,
+        "predicted_sql": "SELECT DATE_FORMAT(freeze_date, '%Y-%m') AS month, SUM(active_energy_import_interval) AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) AND freeze_date < CURRENT_DATE() GROUP BY DATE_FORMAT(freeze_date, '%Y-%m') ORDER BY month",
+        "expected_sql": "SELECT DATE_FORMAT(freeze_date, '%Y-%m') AS month, SUM(active_energy_import_interval) AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) AND freeze_date < CURRENT_DATE() GROUP BY DATE_FORMAT(freeze_date, '%Y-%m') ORDER BY month",
+        "normalized_predicted": "SELECT DATE_FORMAT(freeze_date, '%Y-%m')AS MONTH, SUM(active_energy_import_interval)AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date > = DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH)AND freeze_date < CURRENT_DATE()GROUP BY DATE_FORMAT(freeze_date, '%Y-%m')ORDER BY MONTH",
+        "normalized_expected": "SELECT DATE_FORMAT(freeze_date, '%Y-%m')AS MONTH, SUM(active_energy_import_interval)AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date > = DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH)AND freeze_date < CURRENT_DATE()GROUP BY DATE_FORMAT(freeze_date, '%Y-%m')ORDER BY MONTH",
+        "exact_match": true
+      },
+      {
+        "index": 4,
+        "predicted_sql": "SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521",
+        "expected_sql": "SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521",
+        "normalized_predicted": "SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521",
+        "normalized_expected": "SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521",
+        "exact_match": true
+      },
+      {
+        "index": 5,
+        "predicted_sql": "SELECT event_name FROM dwd_fact_event fe JOIN dwd_dim_event_code ec ON fe.event_code = ec.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY COUNT(*) DESC LIMIT 1",
+        "expected_sql": "SELECT event_name FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY COUNT(*) DESC LIMIT 1;",
+        "normalized_predicted": "SELECT event_name FROM dwd_fact_event fe JOIN dwd_dim_event_code ec ON fe.event_code = ec.event_code WHERE meter_pnt_id = 80184521 AND generate_time > = DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH)GROUP BY event_name ORDER BY COUNT(*)DESC LIMIT 1",
+        "normalized_expected": "SELECT event_name FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE meter_pnt_id = 80184521 AND generate_time > = DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH)GROUP BY event_name ORDER BY COUNT(*)DESC LIMIT 1;",
+        "exact_match": false
+      },
+      {
+        "index": 6,
+        "predicted_sql": "SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event fe JOIN dwd_dim_event_code dc ON fe.event_code = dc.event_code WHERE fe.meter_pnt_id = 80184521 AND fe.generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 1",
+        "expected_sql": "SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE dfe.meter_pnt_id = 80184521 AND dfe.generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 1",
+        "normalized_predicted": "SELECT event_name, COUNT(*)AS event_count FROM dwd_fact_event fe JOIN dwd_dim_event_code dc ON fe.event_code = dc.event_code WHERE fe.meter_pnt_id = 80184521 AND fe.generate_time > = DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH)GROUP BY event_name ORDER BY event_count DESC LIMIT 1",
+        "normalized_expected": "SELECT event_name, COUNT(*)AS event_count FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE dfe.meter_pnt_id = 80184521 AND dfe.generate_time > = DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH)GROUP BY event_name ORDER BY event_count DESC LIMIT 1",
+        "exact_match": false
+      }
+    ]
+  },
+  "ex_results": {
+    "total_count": 7,
+    "correct_count": 5,
+    "accuracy": 0.7142857142857143,
+    "results": [
+      {
+        "execution_match": false,
+        "expected_success": true,
+        "predicted_success": true,
+        "expected_error": null,
+        "predicted_error": null,
+        "expected_result_hash": "fbbd6e51d0d13dbdcb168d2d1b81e36e",
+        "predicted_result_hash": "a339bcb41a1479b19d966679ad13bd9c",
+        "result_comparison": {
+          "expected_rows": 8,
+          "predicted_rows": 8
+        },
+        "index": 0,
+        "predicted_sql": "SELECT freeze_date, collect_time, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521   AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY collect_time DESC",
+        "expected_sql": "SELECT freeze_date, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY freeze_date DESC"
+      },
+      {
+        "execution_match": true,
+        "expected_success": true,
+        "predicted_success": true,
+        "expected_error": null,
+        "predicted_error": null,
+        "expected_result_hash": "bf9bf5764a774215ed66bcee880cec66",
+        "predicted_result_hash": "bf9bf5764a774215ed66bcee880cec66",
+        "result_comparison": {
+          "expected_rows": 1,
+          "predicted_rows": 1
+        },
+        "index": 1,
+        "predicted_sql": "SELECT COUNT(*) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) AND active_energy_import_interval = 0",
+        "expected_sql": "SELECT COUNT(*) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) AND active_energy_import_interval = 0"
+      },
+      {
+        "execution_match": false,
+        "expected_success": true,
+        "predicted_success": true,
+        "expected_error": null,
+        "predicted_error": null,
+        "expected_result_hash": "e39afb3e187c3b0df17d4cbbc8bcdd58",
+        "predicted_result_hash": "7f1c13536b5a600c22686149817b1392",
+        "result_comparison": {
+          "expected_rows": 96,
+          "predicted_rows": 96
+        },
+        "index": 2,
+        "predicted_sql": "SELECT collect_time, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND collect_time >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND collect_time < CURDATE() ORDER BY collect_time DESC",
+        "expected_sql": "SELECT freeze_date, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND freeze_date < CURDATE() ORDER BY freeze_date DESC;"
+      },
+      {
+        "execution_match": true,
+        "expected_success": true,
+        "predicted_success": true,
+        "expected_error": null,
+        "predicted_error": null,
+        "expected_result_hash": "e3f007e34711a9f8d0b1fcef8d4b0dee",
+        "predicted_result_hash": "e3f007e34711a9f8d0b1fcef8d4b0dee",
+        "result_comparison": {
+          "expected_rows": 4,
+          "predicted_rows": 4
+        },
+        "index": 3,
+        "predicted_sql": "SELECT DATE_FORMAT(freeze_date, '%Y-%m') AS month, SUM(active_energy_import_interval) AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) AND freeze_date < CURRENT_DATE() GROUP BY DATE_FORMAT(freeze_date, '%Y-%m') ORDER BY month",
+        "expected_sql": "SELECT DATE_FORMAT(freeze_date, '%Y-%m') AS month, SUM(active_energy_import_interval) AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) AND freeze_date < CURRENT_DATE() GROUP BY DATE_FORMAT(freeze_date, '%Y-%m') ORDER BY month"
+      },
+      {
+        "execution_match": true,
+        "expected_success": true,
+        "predicted_success": true,
+        "expected_error": null,
+        "predicted_error": null,
+        "expected_result_hash": "e5337dca711866668f8cb43c7461676b",
+        "predicted_result_hash": "e5337dca711866668f8cb43c7461676b",
+        "result_comparison": {
+          "expected_rows": 1,
+          "predicted_rows": 1
+        },
+        "index": 4,
+        "predicted_sql": "SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521",
+        "expected_sql": "SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521"
+      },
+      {
+        "execution_match": true,
+        "expected_success": true,
+        "predicted_success": true,
+        "expected_error": null,
+        "predicted_error": null,
+        "expected_result_hash": "0523ec0b6dbf5f4d00e3885a7075ca22",
+        "predicted_result_hash": "0523ec0b6dbf5f4d00e3885a7075ca22",
+        "result_comparison": {
+          "expected_rows": 1,
+          "predicted_rows": 1
+        },
+        "index": 5,
+        "predicted_sql": "SELECT event_name FROM dwd_fact_event fe JOIN dwd_dim_event_code ec ON fe.event_code = ec.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY COUNT(*) DESC LIMIT 1",
+        "expected_sql": "SELECT event_name FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY COUNT(*) DESC LIMIT 1;"
+      },
+      {
+        "execution_match": true,
+        "expected_success": true,
+        "predicted_success": true,
+        "expected_error": null,
+        "predicted_error": null,
+        "expected_result_hash": "5765738697edcb25f5d00f6fa9bb5b53",
+        "predicted_result_hash": "5765738697edcb25f5d00f6fa9bb5b53",
+        "result_comparison": {
+          "expected_rows": 1,
+          "predicted_rows": 1
+        },
+        "index": 6,
+        "predicted_sql": "SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event fe JOIN dwd_dim_event_code dc ON fe.event_code = dc.event_code WHERE fe.meter_pnt_id = 80184521 AND fe.generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 1",
+        "expected_sql": "SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE dfe.meter_pnt_id = 80184521 AND dfe.generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 1"
+      }
+    ]
+  }
+}

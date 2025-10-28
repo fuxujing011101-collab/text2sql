@@ -1,0 +1,70 @@
+================================================================================
+Text2SQL 评估详细报告
+================================================================================
+
+评估摘要:
+----------------------------------------
+总样本数: 7
+精确匹配(EM) 准确率: 0.4286 (3/7)
+执行准确性(EX) 准确率: 0.7143 (5/7)
+双重正确 准确率: 0.4286 (3/7)
+评估时间: 2025-10-24T14:24:42.792321
+
+详细结果:
+----------------------------------------
+
+样本 1:
+问题: 测量点80184521最近三个月日结正向有功用量数据是多少?
+期望SQL: SELECT freeze_date, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY freeze_date DESC
+预测SQL: SELECT freeze_date, collect_time, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521   AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY collect_time DESC
+精确匹配: ✗
+执行准确性: ✗
+----------------------------------------
+
+样本 2:
+问题: 测量点80184521最近三个月日结正向有功用量有多少天是0用量
+期望SQL: SELECT COUNT(*) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) AND active_energy_import_interval = 0
+预测SQL: SELECT COUNT(*) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) AND active_energy_import_interval = 0
+精确匹配: ✓
+执行准确性: ✓
+----------------------------------------
+
+样本 3:
+问题: 测量点80184521最近半年日结正向有功用量数据是多少
+期望SQL: SELECT freeze_date, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND freeze_date < CURDATE() ORDER BY freeze_date DESC;
+预测SQL: SELECT collect_time, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND collect_time >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND collect_time < CURDATE() ORDER BY collect_time DESC
+精确匹配: ✗
+执行准确性: ✗
+----------------------------------------
+
+样本 4:
+问题: 测量点80184521最近半年日结正向有功用量按月度汇总
+期望SQL: SELECT DATE_FORMAT(freeze_date, '%Y-%m') AS month, SUM(active_energy_import_interval) AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) AND freeze_date < CURRENT_DATE() GROUP BY DATE_FORMAT(freeze_date, '%Y-%m') ORDER BY month
+预测SQL: SELECT DATE_FORMAT(freeze_date, '%Y-%m') AS month, SUM(active_energy_import_interval) AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) AND freeze_date < CURRENT_DATE() GROUP BY DATE_FORMAT(freeze_date, '%Y-%m') ORDER BY month
+精确匹配: ✓
+执行准确性: ✓
+----------------------------------------
+
+样本 5:
+问题: 测量点80184521展示下测量点相关信息
+期望SQL: SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521
+预测SQL: SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521
+精确匹配: ✓
+执行准确性: ✓
+----------------------------------------
+
+样本 6:
+问题: 测量点80184521最近半年发生最多的事件是什么
+期望SQL: SELECT event_name FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY COUNT(*) DESC LIMIT 1;
+预测SQL: SELECT event_name FROM dwd_fact_event fe JOIN dwd_dim_event_code ec ON fe.event_code = ec.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY COUNT(*) DESC LIMIT 1
+精确匹配: ✗
+执行准确性: ✓
+----------------------------------------
+
+样本 7:
+问题: 测量点80184521最近半年发生最多的事件是什么，发生了多少次
+期望SQL: SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE dfe.meter_pnt_id = 80184521 AND dfe.generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 1
+预测SQL: SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event fe JOIN dwd_dim_event_code dc ON fe.event_code = dc.event_code WHERE fe.meter_pnt_id = 80184521 AND fe.generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 1
+精确匹配: ✗
+执行准确性: ✓
+----------------------------------------
