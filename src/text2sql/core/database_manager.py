@@ -270,6 +270,98 @@ class DatabaseManager:
             logger.error(f"获取评估记录失败: {e}")
             return []
     
+    def fetch_all(self, query: str, params: List[Any] = None) -> List[tuple]:
+        """
+        执行查询并返回所有结果
+        
+        Args:
+            query: SQL查询语句
+            params: 查询参数
+            
+        Returns:
+            List[tuple]: 查询结果列表
+        """
+        if not self.connection:
+            logger.error("数据库未连接")
+            return []
+            
+        try:
+            with self.connection.cursor() as cursor:
+                if params:
+                    cursor.execute(query, params)
+                else:
+                    cursor.execute(query)
+                return cursor.fetchall()
+                
+        except Exception as e:
+            logger.error(f"查询执行失败: {e}")
+            return []
+    
+    def execute_query(self, query: str, params: List[Any] = None) -> bool:
+        """
+        执行SQL语句（INSERT, UPDATE, DELETE等）
+        
+        Args:
+            query: SQL语句
+            params: 参数列表
+            
+        Returns:
+            bool: 执行是否成功
+        """
+        if not self.connection:
+            logger.error("数据库未连接")
+            return False
+            
+        try:
+            with self.connection.cursor() as cursor:
+                if params:
+                    cursor.execute(query, params)
+                else:
+                    cursor.execute(query)
+                return True
+                
+        except Exception as e:
+            logger.error(f"SQL执行失败: {e}")
+            return False
+    
+    def fetch_records(self, table_name: str, limit: int = None, status_filter: str = None) -> List[Dict[str, Any]]:
+        """
+        从指定表获取记录
+        
+        Args:
+            table_name: 表名
+            limit: 限制返回记录数
+            status_filter: 状态过滤条件
+            
+        Returns:
+            List[Dict]: 记录列表
+        """
+        if not self.connection:
+            logger.error("数据库未连接")
+            return []
+            
+        try:
+            with self.connection.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cursor:
+                conditions = []
+                params = []
+                
+                if status_filter:
+                    conditions.append("evaluation_status = %s")
+                    params.append(status_filter)
+                
+                where_clause = " WHERE " + " AND ".join(conditions) if conditions else ""
+                limit_clause = f" LIMIT {limit}" if limit else ""
+                
+                query = f"SELECT * FROM {table_name}{where_clause} ORDER BY created_at DESC{limit_clause}"
+                
+                cursor.execute(query, params)
+                records = cursor.fetchall()
+                return [dict(record) for record in records]
+                
+        except Exception as e:
+            logger.error(f"获取记录失败: {e}")
+            return []
+
     def update_evaluation_status(self, record_id: int, status: str, error_message: str = None) -> bool:
         """
         更新评估记录状态

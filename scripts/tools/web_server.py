@@ -13,14 +13,15 @@ import json
 import os
 import hashlib
 from datetime import datetime
-from config import DATABASE_CONFIG, EVALUATION_CONFIG
+from config.api_config import DATABASE_CONFIG
+from config.evaluation_config import EVALUATION_CONFIG
 
 app = Flask(__name__)
 CORS(app)  # 允许跨域请求
 
 # Text2SQL API配置
 TEXT2SQL_API = {
-    'url': 'http://10.32.233.31:32210/api/text2sql/generate',
+    'url': 'http://10.32.155.115:8002/api/text2sql/generate',
     'headers': {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer fixed_access_token_123456'

@@ -9,8 +9,8 @@ import pandas as pd
 import hashlib
 import json
 from typing import List, Dict, Any, Optional, Tuple
-from config import DATABASE_CONFIG
-from nl2sql_evaluation_framework import BaseEvaluator
+from config.database_config import DATABASE_CONFIG
+from ..core.evaluation_framework import BaseEvaluator
 
 
 class ExecutionAccuracyEvaluator(BaseEvaluator):

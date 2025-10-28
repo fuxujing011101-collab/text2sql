@@ -7,7 +7,8 @@
 import re
 import difflib
 from typing import List, Dict, Tuple, Any
-from nl2sql_evaluation_framework import BaseEvaluator, normalize_sql
+from ..core.evaluation_framework import BaseEvaluator
+from ..utils.helpers import normalize_sql
 
 
 class ExactMatchEvaluator(BaseEvaluator):

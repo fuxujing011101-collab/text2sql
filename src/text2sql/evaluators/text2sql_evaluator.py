@@ -12,9 +12,9 @@ from datetime import datetime
 from typing import Dict, List, Any, Optional
 import logging
 
-from nl2sql_evaluation_framework import NL2SQLEvaluationFramework
-from exact_match_evaluator import ExactMatchEvaluator
-from execution_accuracy_evaluator import ExecutionAccuracyEvaluator
+from .evaluation_framework import NL2SQLEvaluationFramework
+from .exact_match_evaluator import ExactMatchEvaluator
+from .execution_accuracy_evaluator import ExecutionAccuracyEvaluator
 
 # 配置日志
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')

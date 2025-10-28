@@ -5,8 +5,8 @@ Text2SQL评估系统演示脚本
 """
 
 from text2sql_evaluator import Text2SQLEvaluator
-from exact_match_evaluator import ExactMatchEvaluator
-from execution_accuracy_evaluator import ExecutionAccuracyEvaluator
+from src.text2sql.evaluators.exact_match_evaluator import ExactMatchEvaluator
+from src.text2sql.evaluators.execution_accuracy_evaluator import ExecutionAccuracyEvaluator
 
 
 def demo_exact_match():

@@ -3,7 +3,7 @@
 简单测试脚本，验证评估系统的基本功能
 """
 
-from exact_match_evaluator import ExactMatchEvaluator
+from src.text2sql.evaluators.exact_match_evaluator import ExactMatchEvaluator
 import pandas as pd
 import os
 
