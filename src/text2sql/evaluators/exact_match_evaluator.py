@@ -7,7 +7,7 @@
 import re
 import difflib
 from typing import List, Dict, Tuple, Any
-from ..core.evaluation_framework import BaseEvaluator
+from .base_evaluator import BaseEvaluator
 from ..utils.helpers import normalize_sql
 
 

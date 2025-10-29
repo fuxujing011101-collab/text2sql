@@ -7,9 +7,24 @@
 from .evaluation_framework import NL2SQLEvaluationFramework
 from .database_manager import DatabaseManager
 from .api_client import APIClient
+from .repository import EvaluationRepository
+from .models import (
+    BatchSummary,
+    EvaluationResult,
+    EvaluationSample,
+    EvaluatorOutcome,
+)
+from .exceptions import DatabaseConnectionError, RepositoryError
 
 __all__ = [
     "NL2SQLEvaluationFramework",
     "DatabaseManager",
-    "APIClient"
+    "APIClient",
+    "EvaluationRepository",
+    "EvaluationSample",
+    "EvaluationResult",
+    "EvaluatorOutcome",
+    "BatchSummary",
+    "DatabaseConnectionError",
+    "RepositoryError",
 ]

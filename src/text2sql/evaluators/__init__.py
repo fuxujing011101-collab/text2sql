@@ -11,7 +11,7 @@ from .result_set_similarity_evaluator import ResultSetSimilarityEvaluator
 
 __all__ = [
     "BaseEvaluator",
-    "ExactMatchEvaluator", 
+    "ExactMatchEvaluator",
     "ExecutionAccuracyEvaluator",
-    "ResultSetSimilarityEvaluator"
+    "ResultSetSimilarityEvaluator",
 ]

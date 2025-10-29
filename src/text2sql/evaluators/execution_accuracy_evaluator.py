@@ -10,7 +10,7 @@ import hashlib
 import json
 from typing import List, Dict, Any, Optional, Tuple
 from config.database_config import DATABASE_CONFIG
-from ..core.evaluation_framework import BaseEvaluator
+from .base_evaluator import BaseEvaluator
 
 
 class ExecutionAccuracyEvaluator(BaseEvaluator):
