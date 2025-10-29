@@ -10,9 +10,19 @@ __author__ = "Text2SQL Team"
 from .core.evaluation_framework import NL2SQLEvaluationFramework
 from .core.database_manager import DatabaseManager
 from .core.api_client import APIClient
+from .core.repository import EvaluationRepository
+from .core.models import EvaluationSample, EvaluationResult, EvaluatorOutcome, BatchSummary
+from .core.exceptions import DatabaseConnectionError, RepositoryError
 
 __all__ = [
     "NL2SQLEvaluationFramework",
-    "DatabaseManager", 
-    "APIClient"
+    "DatabaseManager",
+    "APIClient",
+    "EvaluationRepository",
+    "EvaluationSample",
+    "EvaluationResult",
+    "EvaluatorOutcome",
+    "BatchSummary",
+    "DatabaseConnectionError",
+    "RepositoryError",
 ]

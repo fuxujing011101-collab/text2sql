@@ -12,7 +12,7 @@ from datetime import datetime
 from typing import Dict, List, Any, Optional
 import logging
 
-from .evaluation_framework import NL2SQLEvaluationFramework
+from ..core.evaluation_framework import NL2SQLEvaluationFramework
 from .exact_match_evaluator import ExactMatchEvaluator
 from .execution_accuracy_evaluator import ExecutionAccuracyEvaluator
 
