@@ -10,8 +10,7 @@ DATABASE_CONFIG = {
     'port': 15432,
     'user': 'pgvector',
     'password': 'pgvector',
-    'database': 'agent_dev',
-    'charset': 'utf8mb4'
+    'database': 'agent_dev'
 }
 
 # 测试数据库配置

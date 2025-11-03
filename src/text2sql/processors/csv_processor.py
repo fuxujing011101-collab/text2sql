@@ -87,7 +87,7 @@ class CSVProcessor:
                         continue
                         
                     if not cleaned_row['expect_sql']:
-                        logger.warning(f"第{row_num}行: expect_sql为空，跳过")
+                        logger.warning("第%d行: expect_sql为空，跳过", row_num)
                         continue
                     
                     data.append(cleaned_row)

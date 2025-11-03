@@ -8,7 +8,7 @@ DATABASE_CONFIG = {
     'host': '10.32.233.90',
     'port': 32202,
     'database': 'dw',
-    'username': 'root',
+    'user': 'root',
     'password': 'Kaifa@123',
     'charset': 'utf8mb4',
     'use_unicode': True,
@@ -17,7 +17,7 @@ DATABASE_CONFIG = {
 
 # 评估配置
 EVALUATION_CONFIG = {
-    'csv_file_path': 'example/test_clean.csv',
+    'csv_file_path': 'example/test_old.csv',
     'timeout_seconds': 30,  # SQL执行超时时间
     'max_rows': 1000,  # 最大返回行数
     'case_sensitive': False,  # SQL比较是否区分大小写

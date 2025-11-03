@@ -50,37 +50,38 @@ dev = [
     "pre-commit>=2.15.0",
 ]
 web = [
-    "flask>=2.0",
-    "flask-cors>=3.0",
+    "flask>=2.0.0",
+    "flask-cors>=3.0.0",
+    "pymysql>=1.0.0",
 ]
-docs = [
-    "sphinx>=4.0",
-    "sphinx-rtd-theme>=1.0",
-    "myst-parser>=0.15",
+all = [
+    "text2sql-evaluation-framework[dev,web]"
 ]
-
-[project.scripts]
-text2sql-eval = "text2sql.cli:main"
-text2sql-automation = "scripts.automation.text2sql_automation:main"
 
 [project.urls]
 Homepage = "https://github.com/text2sql/evaluation-framework"
 Documentation = "https://text2sql-evaluation.readthedocs.io/"
 Repository = "https://github.com/text2sql/evaluation-framework.git"
 "Bug Tracker" = "https://github.com/text2sql/evaluation-framework/issues"
+Changelog = "https://github.com/text2sql/evaluation-framework/blob/main/CHANGELOG.md"
+
+[project.scripts]
+text2sql = "text2sql.cli:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+include = ["text2sql*"]
+exclude = ["tests*"]
 
 [tool.setuptools.package-data]
-text2sql = ["sql/*.sql", "web/templates/*.html", "web/static/*"]
+"text2sql" = ["*.json", "*.yaml", "*.yml", "*.txt"]
 
 [tool.black]
 line-length = 88
-target-version = ['py38', 'py39', 'py310', 'py311']
+target-version = ['py38']
 include = '\.pyi?$'
 extend-exclude = '''
 /(
@@ -102,18 +103,41 @@ multi_line_output = 3
 line_length = 88
 known_first_party = ["text2sql"]
 
-[tool.flake8]
-max-line-length = 88
-extend-ignore = ["E203", "W503"]
-exclude = [
-    ".git",
-    "__pycache__",
-    "build",
-    "dist",
-    ".eggs",
-    "*.egg-info",
-    ".venv",
-    ".tox",
+[tool.pytest.ini_options]
+minversion = "6.0"
+addopts = "-ra -q --strict-markers --strict-config"
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "unit: marks tests as unit tests",
+]
+
+[tool.coverage.run]
+source = ["src/text2sql"]
+omit = [
+    "*/tests/*",
+    "*/test_*",
+    "*/__pycache__/*",
+    "*/venv/*",
+    "*/env/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if self.debug:",
+    "if settings.DEBUG",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if 0:",
+    "if __name__ == .__main__.:",
+    "class .*\\bProtocol\\):",
+    "@(abc\\.)?abstractmethod",
 ]
 
 [tool.mypy]
@@ -131,37 +155,29 @@ warn_no_return = true
 warn_unreachable = true
 strict_equality = true
 
-[tool.pytest.ini_options]
-minversion = "6.0"
-addopts = "-ra -q --strict-markers --strict-config"
-testpaths = ["tests"]
-python_files = ["test_*.py", "*_test.py"]
-python_classes = ["Test*"]
-python_functions = ["test_*"]
-markers = [
-    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
-    "integration: marks tests as integration tests",
-    "unit: marks tests as unit tests",
+[[tool.mypy.overrides]]
+module = [
+    "pandas.*",
+    "psycopg2.*",
+    "pymysql.*",
+    "sqlparse.*",
+]
+ignore_missing_imports = true
+
+[tool.flake8]
+max-line-length = 88
+extend-ignore = ["E203", "W503"]
+exclude = [
+    ".git",
+    "__pycache__",
+    "build",
+    "dist",
+    ".eggs",
+    "*.egg-info",
+    ".venv",
+    "venv",
 ]
 
-[tool.coverage.run]
-source = ["src"]
-omit = [
-    "*/tests/*",
-    "*/test_*",
-    "setup.py",
-]
-
-[tool.coverage.report]
-exclude_lines = [
-    "pragma: no cover",
-    "def __repr__",
-    "if self.debug:",
-    "if settings.DEBUG",
-    "raise AssertionError",
-    "raise NotImplementedError",
-    "if 0:",
-    "if __name__ == .__main__.:",
-    "class .*\\bProtocol\\):",
-    "@(abc\\.)?abstractmethod",
-]
+[tool.bandit]
+exclude_dirs = ["tests", "test_*"]
+skips = ["B101", "B601"]

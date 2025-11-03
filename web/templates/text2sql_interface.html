@@ -748,33 +748,38 @@
                 const result = await response.json();
                 
                 if (result.success) {
-                    const summary = result.report.evaluation_summary;
+                    const summary = result.results.summary;
+                    const evaluatorStats = summary.evaluator_stats;
+                    
+                    // 获取精确匹配评估器的统计信息
+                    const exactMatchStats = evaluatorStats['Exact Match'] || {};
+                    
                     resultDiv.innerHTML = `
                         <div class="evaluation-success">
                             <h4>✅ 评估完成</h4>
                             <div class="evaluation-stats">
                                 <div class="stat-item">
                                     <span class="stat-label">总记录数:</span>
-                                    <span class="stat-value">${summary.total_records}</span>
+                                    <span class="stat-value">${summary.total_samples}</span>
                                 </div>
                                 <div class="stat-item">
-                                    <span class="stat-label">精确匹配率:</span>
-                                    <span class="stat-value">${(summary.exact_match_rate * 100).toFixed(2)}%</span>
+                                    <span class="stat-label">精确匹配平均分:</span>
+                                    <span class="stat-value">${(exactMatchStats.average_score || 0).toFixed(4)}</span>
                                 </div>
                                 <div class="stat-item">
-                                    <span class="stat-label">平均结果集相似度:</span>
-                                    <span class="stat-value">${summary.average_result_set_similarity.toFixed(4)}</span>
+                                    <span class="stat-label">精确匹配最高分:</span>
+                                    <span class="stat-value">${(exactMatchStats.max_score || 0).toFixed(4)}</span>
                                 </div>
                                 <div class="stat-item">
-                                    <span class="stat-label">平均结构相似度:</span>
-                                    <span class="stat-value">${summary.average_structure_similarity.toFixed(4)}</span>
+                                    <span class="stat-label">成功评估数:</span>
+                                    <span class="stat-value">${exactMatchStats.successful_evaluations || 0}/${exactMatchStats.total_evaluations || 0}</span>
                                 </div>
                                 <div class="stat-item">
-                                    <span class="stat-label">高相似度占比:</span>
-                                    <span class="stat-value">${(summary.similarity_distribution.high_similarity_rate * 100).toFixed(1)}%</span>
+                                    <span class="stat-label">成功率:</span>
+                                    <span class="stat-value">${((exactMatchStats.success_rate || 0) * 100).toFixed(1)}%</span>
                                 </div>
                             </div>
-                            <p class="evaluation-note">📄 JSON报告已保存: ${result.report_file}</p>
+                            <p class="evaluation-note">📊 评估批次ID: ${result.results.batch_id}</p>
                         </div>
                     `;
                 } else {

@@ -8,11 +8,12 @@ import os
 
 # 读取README文件
 def read_readme():
-    readme_path = os.path.join(os.path.dirname(__file__), 'README.md')
-    if os.path.exists(readme_path):
-        with open(readme_path, 'r', encoding='utf-8') as f:
+    """读取README文件内容"""
+    try:
+        with open('README.md', 'r', encoding='utf-8') as f:
             return f.read()
-    return "Text2SQL Evaluation Framework"
+    except (FileNotFoundError, UnicodeDecodeError):
+        return "Text2SQL Evaluation Framework"
 
 # 读取requirements文件
 def read_requirements():

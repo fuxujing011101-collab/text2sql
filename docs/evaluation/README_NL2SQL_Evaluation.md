@@ -46,7 +46,7 @@ NL2SQL评估框架/
 pip install pandas numpy pymysql
 
 # 确保数据文件存在
-ls example/test.csv
+ls example/test_old.csv
 ```
 
 ### 2. 运行模拟评估

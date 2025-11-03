@@ -1,4 +1,0 @@
-user_question,expect_sql,actual_sql
-测量点80184521最近三个月日结正向有功用量数据是多少,"SELECT freeze_date, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY freeze_date DESC","SELECT freeze_date, collect_time, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY collect_time DESC"
-查询用户ID为1的信息,SELECT * FROM users WHERE id = 1,SELECT * FROM users WHERE id = 1
-获取所有产品列表,SELECT * FROM products,"SELECT name, price FROM products"

@@ -85,7 +85,7 @@ def csv_to_json(csv_file_path: str, json_file_path: str, encoding: str = 'utf-8'
 
 def main():
     """主函数"""
-    csv_file = "example/test.csv"
+    csv_file = "example/test_old.csv"
     json_file = "example/test.json"
     
     print("=" * 60)

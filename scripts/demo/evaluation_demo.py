@@ -11,8 +11,10 @@ import json
 import logging
 from typing import Dict, Any, List
 
-# 添加当前目录到Python路径
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+# 添加项目根目录到Python路径
+import sys
+import os
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 
 from src.text2sql.core.evaluation_framework import NL2SQLEvaluationFramework
 from src.text2sql.evaluators.exact_match_evaluator import ExactMatchEvaluator

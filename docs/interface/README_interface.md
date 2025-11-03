@@ -83,7 +83,7 @@ DATABASE_CONFIG = {
 保存路径在 `config.py` 中设置：
 ```python
 EVALUATION_CONFIG = {
-    'csv_file_path': 'example/test.csv'
+    'csv_file_path': 'example/test_old.csv'
 }
 ```
 

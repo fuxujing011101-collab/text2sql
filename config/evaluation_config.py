@@ -16,6 +16,9 @@ DATABASE_CONFIG = {
 
 # 评估配置
 EVALUATION_CONFIG = {
+    # CSV文件路径
+    'csv_file_path': r"e:\WorkSpace\text2sql\examples\test.csv",
+    
     # 相似度权重配置
     'similarity_weights': {
         'column_similarity': 0.3,      # 列结构相似度权重

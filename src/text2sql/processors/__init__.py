@@ -5,9 +5,7 @@
 """
 
 from .csv_processor import CSVProcessor
-from .json_converter import JSONConverter
 
 __all__ = [
-    "CSVProcessor",
-    "JSONConverter"
+    "CSVProcessor"
 ]

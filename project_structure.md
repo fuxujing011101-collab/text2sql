@@ -75,7 +75,7 @@ text2sql/
 ├── reports/                    # 报告输出目录
 ├── examples/                   # 示例数据
 │   ├── question.csv
-│   ├── test_clean.csv
+│   ├── test.csv
 │   └── sample_queries/
 ├── requirements.txt            # 依赖文件
 ├── setup.py                   # 安装配置

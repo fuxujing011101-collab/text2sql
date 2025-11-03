@@ -82,7 +82,7 @@ class ExecutionAccuracyEvaluator(BaseEvaluator):
             self.connection = pymysql.connect(
                 host=self.db_config['host'],
                 port=self.db_config['port'],
-                user=self.db_config['username'],
+                user=self.db_config['user'],
                 password=self.db_config['password'],
                 database=self.db_config['database'],
                 charset=self.db_config.get('charset', 'utf8mb4'),

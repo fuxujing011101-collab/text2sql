@@ -1,0 +1,46 @@
+# Include the README and license files
+include README.md
+include LICENSE
+include requirements.txt
+include pyproject.toml
+
+# Include configuration files
+recursive-include config *.py
+recursive-include config *.json
+recursive-include config *.yaml
+recursive-include config *.yml
+
+# Include SQL files
+recursive-include sql *.sql
+
+# Include web templates and static files
+recursive-include web/templates *.html
+recursive-include web/static *.css *.js *.png *.jpg *.gif *.ico
+
+# Include documentation
+recursive-include docs *.md *.rst *.txt
+recursive-include docs *.png *.jpg *.gif
+
+# Include example files
+recursive-include examples *.csv *.json *.txt *.py
+
+# Include test fixtures
+recursive-include tests/fixtures *.csv *.json *.sql
+
+# Exclude compiled Python files
+global-exclude *.pyc
+global-exclude *.pyo
+global-exclude *.pyd
+global-exclude __pycache__
+global-exclude *.so
+global-exclude *.egg-info
+
+# Exclude development and build files
+global-exclude .git*
+global-exclude .pytest_cache
+global-exclude .mypy_cache
+global-exclude .coverage
+global-exclude .tox
+global-exclude build
+global-exclude dist
+global-exclude *.log

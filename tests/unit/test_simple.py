@@ -88,7 +88,7 @@ def test_csv_creation():
     os.makedirs('example', exist_ok=True)
     
     # 保存为UTF-8编码的CSV文件
-    csv_path = 'example/test_clean.csv'
+    csv_path = 'example/test_old.csv'
     df.to_csv(csv_path, index=False, encoding='utf-8')
     
     print(f"测试CSV文件已创建: {csv_path}")

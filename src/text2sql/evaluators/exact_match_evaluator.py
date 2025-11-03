@@ -36,7 +36,7 @@ class ExactMatchEvaluator(BaseEvaluator):
             question: 自然语言问题（可选）
             
         Returns:
-            评估结果字典
+            评估结果字典，score为0或1
         """
         # 标准化SQL语句
         normalized_expected = self.normalize_sql(expected_sql)
@@ -45,59 +45,12 @@ class ExactMatchEvaluator(BaseEvaluator):
         # 计算精确匹配
         exact_match = normalized_expected == normalized_actual
         
-        # 计算字符串相似度
-        similarity = self._calculate_similarity(normalized_expected, normalized_actual)
-        
-        # 计算词汇级别的匹配度
-        token_similarity = self._calculate_token_similarity(normalized_expected, normalized_actual)
-        
-        # 分析差异
-        differences = self.get_mismatch_details(actual_sql, expected_sql)
-        
+        # 只返回0或1的精确匹配结果
         return {
-            'score': 1.0 if exact_match else similarity,
+            'score': 1.0 if exact_match else 0.0,
             'exact_match': exact_match,
-            'string_similarity': similarity,
-            'token_similarity': token_similarity,
-            'differences': differences,
-            'details': f"精确匹配: {'是' if exact_match else '否'}, 相似度: {similarity:.4f}"
+            'details': f"精确匹配: {'是' if exact_match else '否'}"
         }
-    
-    def _calculate_similarity(self, sql1: str, sql2: str) -> float:
-        """计算两个SQL语句的字符串相似度"""
-        if not sql1 and not sql2:
-            return 1.0
-        if not sql1 or not sql2:
-            return 0.0
-            
-        # 使用SequenceMatcher计算相似度
-        matcher = difflib.SequenceMatcher(None, sql1, sql2)
-        return matcher.ratio()
-    
-    def _calculate_token_similarity(self, sql1: str, sql2: str) -> float:
-        """计算词汇级别的相似度"""
-        if not sql1 and not sql2:
-            return 1.0
-        if not sql1 or not sql2:
-            return 0.0
-        
-        # 分词
-        tokens1 = self._tokenize_sql(sql1)
-        tokens2 = self._tokenize_sql(sql2)
-        
-        if not tokens1 and not tokens2:
-            return 1.0
-        if not tokens1 or not tokens2:
-            return 0.0
-        
-        # 计算交集和并集
-        set1 = set(tokens1)
-        set2 = set(tokens2)
-        
-        intersection = len(set1 & set2)
-        union = len(set1 | set2)
-        
-        return intersection / union if union > 0 else 0.0
     
     def _tokenize_sql(self, sql: str) -> list:
         """SQL语句分词"""

@@ -64,7 +64,7 @@ class Text2SQLHandler(http.server.SimpleHTTPRequestHandler):
                 'success': True,
                 'config': {
                     'text2sql_api': TEXT2SQL_API['url'],
-                    'csv_file': 'example/test.csv'
+                    'csv_file': 'example/test_old.csv'
                 }
             })
         else:
@@ -85,8 +85,6 @@ class Text2SQLHandler(http.server.SimpleHTTPRequestHandler):
                 self.execute_sql(data)
             elif self.path == '/api/test-connection':
                 self.test_connection(data)
-            elif self.path == '/api/evaluate-csv':
-                self.evaluate_csv_file(data)
             elif self.path == '/api/generate-html-report':
                 self.generate_html_report(data)
             else:
@@ -161,7 +159,7 @@ class Text2SQLHandler(http.server.SimpleHTTPRequestHandler):
                 })
                 return
 
-            csv_file_path = 'example/test.csv'
+            csv_file_path = 'example/test_old.csv'
 
             # 确保目录存在
             os.makedirs(os.path.dirname(csv_file_path), exist_ok=True)
@@ -391,34 +389,6 @@ class Text2SQLHandler(http.server.SimpleHTTPRequestHandler):
                 'error': f'数据库连接失败: {str(e)}'
             })
 
-    def evaluate_csv_file(self, data):
-        """评估CSV文件"""
-        try:
-            csv_file_path = data.get('csv_file_path', 'example/test.csv')
-            
-            # 使用模拟评估器
-            evaluator = MockResultSetEvaluator()
-            results = evaluator.evaluate_csv(csv_file_path)
-            
-            # 生成报告
-            report = evaluator.generate_report("latest_evaluation_report.json")
-            
-            response = {
-                "success": True,
-                "message": "CSV文件评估完成",
-                "report": report,
-                "total_records": len(results),
-                "report_file": "latest_evaluation_report.json"
-            }
-            
-        except Exception as e:
-            response = {
-                "success": False,
-                "error": f"评估失败: {str(e)}"
-            }
-        
-        self.send_json_response(response)
-    
     def generate_html_report(self, data):
         """生成HTML报告"""
         try:

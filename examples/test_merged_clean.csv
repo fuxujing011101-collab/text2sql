@@ -1,0 +1,152 @@
+user_question,expect_sql,actual_sql
+测量点80184521 最近三个月日结正向有功用量数据是多少?,"SELECT freeze_date, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY freeze_date DESC","SELECT freeze_date, collect_time, active_energy_import_interval AS active_energy_import_daily FROM dwd_fact_daily WHERE meter_pnt_id = 80184521   AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY collect_time DESC"
+测量点80184521 最近三个月日结正向有功用量有多少天是0用量,"SELECT COUNT(*) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) AND active_energy_import_interval = 0","SELECT COUNT(*) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) AND active_energy_import_interval = 0"
+测量点80184521 最近半年日结正向有功用量数据是多少,"SELECT freeze_date, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND freeze_date < CURDATE() ORDER BY freeze_date DESC;","SELECT collect_time, active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND collect_time >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND collect_time < CURDATE() ORDER BY collect_time DESC"
+测量点80184521 最近半年日结正向有功用量按月度汇总,"SELECT DATE_FORMAT(freeze_date, '%Y-%m') AS month, SUM(active_energy_import_interval) AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) AND freeze_date < CURRENT_DATE() GROUP BY DATE_FORMAT(freeze_date, '%Y-%m') ORDER BY month","SELECT DATE_FORMAT(freeze_date, '%Y-%m') AS month, SUM(active_energy_import_interval) AS total_active_energy_import_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 6 MONTH) AND freeze_date < CURRENT_DATE() GROUP BY DATE_FORMAT(freeze_date, '%Y-%m') ORDER BY month"
+测量点80184521 展示下测量点相关信息,"SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521","SELECT meter_pnt_id, area_id, is_gm, meter_pnt_no, meter_pnt_status, pnt_commodity, longitude, latitude, meter_ins_loc, consume_type, rate_current, rate_current_desc, rate_power, rate_power_desc, installation_site, tr_power, max_power, supply_voltage, parent_pnt_id, parent_device_type, install_meter_no, install_operator, install_date, line_id, bill_mode, customer_name, admin_area_id, full_area_id, cust_id, network_status, network_update_time, sub_customer_code, sub_customer_name, payment_mode, renewable_energy, ev FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521"
+测量点80184521 最近半年发生最多的事件是什么,"SELECT event_name FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY COUNT(*) DESC LIMIT 1;","SELECT event_name FROM dwd_fact_event fe JOIN dwd_dim_event_code ec ON fe.event_code = ec.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY COUNT(*) DESC LIMIT 1"
+测量点80184521 最近半年发生最多的事件是什么，发生了多少次,"SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event dfe JOIN dwd_dim_event_code ddec ON dfe.event_code = ddec.event_code WHERE dfe.meter_pnt_id = 80184521 AND dfe.generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 1","SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event fe JOIN dwd_dim_event_code dc ON fe.event_code = dc.event_code WHERE fe.meter_pnt_id = 80184521 AND fe.generate_time >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 1"
+测量点80184521 最近一年事件编码为262的事件每个月发生了多少次,"SELECT DATE_FORMAT(generate_time, '%Y-%m') AS month, COUNT(*) AS event_count FROM dwd_fact_event WHERE meter_pnt_id = 80184521 AND event_code = 262 AND generate_time >= DATE_SUB(CURDATE(), INTERVAL 1 YEAR) GROUP BY DATE_FORMAT(generate_time, '%Y-%m') ORDER BY month","SELECT DATE_FORMAT(generate_time, '%Y-%m') AS month, COUNT(*) AS event_count FROM dwd_fact_event WHERE meter_pnt_id = 80184521 AND event_code = 262 AND generate_time >= DATE_SUB(CURDATE(), INTERVAL 1 YEAR) GROUP BY DATE_FORMAT(generate_time, '%Y-%m') ORDER BY month"
+测量点80184521 最近半年发生最多的三种事件是什么，分别发生了多少次,"SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event fe JOIN dwd_dim_event_code dc ON fe.event_code = dc.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 3","SELECT event_name, COUNT(*) AS event_count FROM dwd_fact_event fe JOIN dwd_dim_event_code dc ON fe.event_code = dc.event_code WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) GROUP BY event_name ORDER BY event_count DESC LIMIT 3"
+测量点80184521 测量点安装位置是什么,SELECT installation_site FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521 AND is_current = 1,SELECT installation_site FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521 AND is_current = 1
+测量点80184521 7月1日的电压分布,"SELECT average_voltage, average_voltage_l1, average_voltage_l2, average_voltage_l3, max_voltage_l1, max_voltage_l2, max_voltage_l3, min_voltage_l1, min_voltage_l2, min_voltage_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND DATE(freeze_date) = '2025-07-01'","SELECT average_voltage, average_voltage_l1, average_voltage_l2, average_voltage_l3, max_voltage_l1, max_voltage_l2, max_voltage_l3, min_voltage_l1, min_voltage_l2, min_voltage_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND DATE(collect_time) = '2025-07-01'"
+测量点80184521 7月1日的电流分布,"SELECT freeze_date, average_current, average_current_l1, average_current_l2, average_current_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND DATE(freeze_date) = '2025-07-01' ORDER BY freeze_date;","SELECT collect_time, average_current, average_current_l1, average_current_l2, average_current_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND DATE(collect_time) = '2025-07-01' ORDER BY collect_time"
+测量点80184521 7月份每天的电压分布,"SELECT DATE(freeze_date), AVG(average_voltage), AVG(average_voltage_l1), AVG(average_voltage_l2), AVG(average_voltage_l3), MAX(max_voltage_l1), MAX(max_voltage_l2), MAX(max_voltage_l3), MIN(min_voltage_l1), MIN(min_voltage_l2), MIN(min_voltage_l3) FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND freeze_date >= '2025-07-01' AND freeze_date < '2025-08-01' GROUP BY DATE(freeze_date) ORDER BY DATE(freeze_date);","SELECT collect_time, average_voltage, average_voltage_l1, average_voltage_l2, average_voltage_l3, max_voltage_l1, max_voltage_l2, max_voltage_l3, min_voltage_l1, min_voltage_l2, min_voltage_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND collect_time >= '2025-07-01' AND collect_time < '2025-08-01' ORDER BY collect_time"
+测量点80184521 5月份每天的电压平均值,"SELECT DATE(freeze_date), AVG(average_voltage) FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND DATE(freeze_date) >= '2025-05-01' AND DATE(freeze_date) < '2025-06-01' GROUP BY DATE(freeze_date) ORDER BY DATE(freeze_date)","SELECT collect_time, average_voltage FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND collect_time >= '2025-05-01' AND collect_time < '2025-06-01' ORDER BY collect_time"
+测量点80184521 5月份每天的三相电压平均值,"SELECT DATE(DATE(freeze_date)), AVG(average_voltage_l1) AS avg_voltage_l1, AVG(average_voltage_l2) AS avg_voltage_l2, AVG(average_voltage_l3) AS avg_voltage_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND DATE(freeze_date) >= '2025-05-01' AND DATE(freeze_date) < '2025-06-01' GROUP BY DATE(freeze_date) ORDER BY DATE(freeze_date);","SELECT collect_time, average_voltage_l1, average_voltage_l2, average_voltage_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND collect_time >= '2025-05-01' AND collect_time < '2025-06-01' ORDER BY collect_time"
+测量点80184521 2025年每天的三相电流平均值,"SELECT freeze_date, average_current_l1, average_current_l2, average_current_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND YEAR(freeze_date) = 2025 ORDER BY freeze_date;","SELECT freeze_date, average_current_l1, average_current_l2, average_current_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND YEAR(freeze_date) = 2025 ORDER BY freeze_date;"
+测量点80184521 2025年每天的三相电压最大值,"SELECT DATE(DATE(freeze_date)), MAX(max_voltage_l1), MAX(max_voltage_l2), MAX(max_voltage_l3) FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND DATE(freeze_date) >= '2025-01-01' AND DATE(freeze_date) < '2026-01-01' GROUP BY DATE(freeze_date) ORDER BY DATE(freeze_date);","SELECT collect_time, max_voltage_l1, max_voltage_l2, max_voltage_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND collect_time >= '2025-01-01' AND collect_time < '2026-01-01' ORDER BY collect_time"
+测量点80184521 2025年每天的三相电压变压曲线,"SELECT DATE (freeze_date), AVG(average_voltage_l1), AVG(average_voltage_l2), AVG(average_voltage_l3) FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND YEAR(freeze_date) = 2025 GROUP BY DATE (freeze_date) ORDER BY DATE (freeze_date)","SELECT collect_time, average_voltage_l1, average_voltage_l2, average_voltage_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND YEAR(collect_time) = 2025 ORDER BY collect_time"
+测量点80184521 2025年每天的三相电流统计,"SELECT DATE(freeze_date), AVG(average_current_l1), AVG(average_current_l2), AVG(average_current_l3) FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND DATE(freeze_date) >= '2025-01-01' AND DATE(freeze_date) < '2026-01-01' GROUP BY DATE(freeze_date) ORDER BY DATE(freeze_date)","SELECT collect_time, average_current_l1, average_current_l2, average_current_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND collect_time >= '2025-01-01' AND collect_time < '2026-01-01' ORDER BY collect_time"
+测量点80184521 发生频率最高的事件是什么,SELECT event_name FROM dwd_dim_event_code WHERE event_code = ( SELECT event_code FROM dwd_fact_event WHERE meter_pnt_id = 80184521 GROUP BY event_code ORDER BY COUNT(*) DESC LIMIT 1 ),SELECT event_name FROM dwd_dim_event_code WHERE event_code = ( SELECT event_code FROM dwd_fact_event WHERE meter_pnt_id = 80184521 GROUP BY event_code ORDER BY COUNT(*) DESC LIMIT 1 )
+测量点80184521 2025年共发生了多少次262事件,SELECT COUNT(*) FROM dwd_fact_event WHERE meter_pnt_id = 80184521 AND event_code = 262 AND YEAR(generate_time) = 2025,SELECT COUNT(*) FROM dwd_fact_event WHERE meter_pnt_id = 80184521 AND event_code = 262 AND YEAR(generate_time) = 2025
+测量点80184521 2025年平均每个月发生多少次262事件,"SELECT MONTH(generate_time) AS month, COUNT(*) AS event_count FROM dwd_fact_event WHERE meter_pnt_id = 80184521 AND event_code = 262 AND YEAR(generate_time) = 2025 GROUP BY MONTH(generate_time) ORDER BY month","SELECT MONTH(generate_time) AS month, COUNT(*) AS event_count FROM dwd_fact_event WHERE meter_pnt_id = 80184521 AND event_code = 262 AND YEAR(generate_time) = 2025 GROUP BY MONTH(generate_time) ORDER BY month"
+测量点80184521 2025年平均每个月发生多少次事件编码为262事件,SELECT COUNT(*) / 12 AS avg_events_per_month FROM dwd_fact_event WHERE meter_pnt_id = 80184521 AND event_code = 262 AND YEAR(generate_time) = 2025,SELECT COUNT(*) / 12 AS avg_events_per_month FROM dwd_fact_event WHERE meter_pnt_id = 80184521 AND event_code = 262 AND YEAR(generate_time) = 2025
+测量点80184521 2025年正向有功日均用量是多少,SELECT AVG(energy_interval) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND YEAR(freeze_date) = 2025,SELECT AVG(energy_interval) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND YEAR(collect_time) = 2025
+测量点80184521 2025年正向有功日均用量趋势,"SELECT DATE (freeze_date), AVG(active_energy_import_interval) FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND YEAR(freeze_date) = 2025 GROUP BY DATE (freeze_date) ORDER BY DATE (freeze_date)","SELECT collect_time, energy_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND YEAR(collect_time) = 2025 ORDER BY collect_time"
+测量点80184521 今年7月周末和非周末不同相位的日均电流,"SELECT DATE(freeze_date), CASE WHEN DAYOFWEEK(DATE(freeze_date)) IN (1, 7) THEN 'weekend' ELSE 'weekday' END AS day_type, AVG(average_current_l1) AS avg_current_l1, AVG(average_current_l2) AS avg_current_l2, AVG(average_current_l3) AS avg_current_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND YEAR(DATE(freeze_date)) = YEAR(CURDATE()) AND MONTH(DATE(freeze_date)) = 7 GROUP BY DATE(freeze_date), CASE WHEN DAYOFWEEK(DATE(freeze_date)) IN (1, 7) THEN 'weekend' ELSE 'weekday' END ORDER BY DATE(freeze_date)","SELECT collect_time, CASE WHEN DAYOFWEEK(collect_time) IN (1, 7) THEN 'weekend' ELSE 'weekday' END AS day_type, AVG(average_current_l1) AS avg_current_l1, AVG(average_current_l2) AS avg_current_l2, AVG(average_current_l3) AS avg_current_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND YEAR(collect_time) = YEAR(CURDATE()) AND MONTH(collect_time) = 7 GROUP BY collect_time, CASE WHEN DAYOFWEEK(collect_time) IN (1, 7) THEN 'weekend' ELSE 'weekday' END ORDER BY collect_time"
+测量点80184521 今年7月不同相位的24小时分布图,"SELECT DATE(freeze_date), AVG(average_voltage_l1), AVG(average_voltage_l2), AVG(average_voltage_l3), AVG(average_current_l1), AVG(average_current_l2), AVG(average_current_l3) FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND DATE(freeze_date) >= '2025-07-01 00:00:00' AND DATE(freeze_date) < '2025-08-01 00:00:00' GROUP BY DATE(freeze_date) ORDER BY DATE(freeze_date)","SELECT collect_time, average_voltage_l1, average_voltage_l2, average_voltage_l3, average_current_l1, average_current_l2, average_current_l3, power_factor_l1, power_factor_l2, power_factor_l3 FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND collect_time >= '2024-07-01 00:00:00' AND collect_time < '2024-08-01 00:00:00' ORDER BY collect_time"
+测量点80184521 最近三个月日结正向有功用量最大的一天是哪天，用量是多少？,"SELECT freeze_date, active_energy_import_interval AS daily_import FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) ORDER BY active_energy_import_interval DESC LIMIT 1","SELECT collect_time, energy_interval FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURRENT_DATE, INTERVAL 3 MONTH) AND freeze_date < CURRENT_DATE ORDER BY energy_interval DESC LIMIT 1"
+测量点80184521 最近半年日结正向有功用量为0的天数占比是多少？,"SELECT ROUND(100.0 * SUM(CASE WHEN active_energy_import_interval = 0 THEN 1 ELSE 0 END) / COUNT(*), 2) AS zero_ratio_pct FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND freeze_date < CURDATE()","SELECT (COUNT(CASE WHEN active_energy_import_interval = 0 THEN 1 END) * 100.0 / COUNT(*)) AS zero_import_days_ratio FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) AND freeze_date < CURDATE()"
+测量点80184521 最近一年每个季度正向有功用量总和是多少？,"SELECT CONCAT(YEAR(freeze_date), '-Q', QUARTER(freeze_date)) AS quarter, SUM(active_energy_import_interval) AS total_import FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 1 YEAR) GROUP BY quarter ORDER BY quarter","SELECT QUARTER(collect_time) AS quarter, SUM(active_energy_import_interval) AS total_active_energy_import FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND collect_time >= DATE_SUB(CURDATE(), INTERVAL 1 YEAR) GROUP BY QUARTER(collect_time) ORDER BY quarter"
+测量点80184521 2025年7月每天的功率因数平均值是多少？,"SELECT DATE(freeze_date) AS day, AVG(power_factor) AS avg_pf FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND freeze_date >= '2025-07-01' AND freeze_date < '2025-08-01' GROUP BY day ORDER BY day","SELECT collect_time, AVG(power_factor) AS avg_power_factor FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND collect_time >= '2025-07-01' AND collect_time < '2025-08-01' GROUP BY collect_time ORDER BY collect_time"
+测量点80184521 最近半年发生的事件中，事件编码为 262 的占比是多少,"SELECT ROUND(100.0 * SUM(CASE WHEN event_code = 262 THEN 1 ELSE 0 END) / COUNT(*), 2) AS event_262_pct FROM dwd_fact_event WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)","SELECT COUNT(CASE WHEN event_code = 262 THEN 1 END) * 100.0 / COUNT(*) AS percentage FROM dwd_fact_event WHERE meter_pnt_id = 80184521 AND generate_time >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)"
+测量点80184521 2025年每个月正向有功用量环比增长率是多少,"SELECT MONTH(freeze_date) AS month, SUM(active_energy_import_interval) AS energy_import, ROUND((SUM(active_energy_import_interval) - LAG(SUM(active_energy_import_interval)) OVER (ORDER BY MONTH(freeze_date))) / NULLIF(LAG(SUM(active_energy_import_interval)) OVER (ORDER BY MONTH(freeze_date)), 0) * 100, 2) AS growth_rate FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND YEAR(freeze_date) = 2025 GROUP BY MONTH(freeze_date) ORDER BY month","SELECT month, energy_import, ROUND( (energy_import - prev_month_import) / NULLIF(prev_month_import, 0) * 100, 2 ) AS month_on_month_growth_rate_pct FROM ( SELECT MONTH(freeze_date) AS month, SUM(active_energy_import_interval) AS energy_import, LAG(SUM(active_energy_import_interval)) OVER (ORDER BY MONTH(freeze_date)) AS prev_month_import FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND YEAR(freeze_date) = 2025 GROUP BY MONTH(freeze_date) ) t ORDER BY month"
+查询所有测量点的基本信息,"SELECT meter_pnt_id, meter_pnt_no, customer_name, installation_site FROM dwd_dim_meter_pnt WHERE is_current = 1","SELECT meter_pnt_id, meter_pnt_no, pnt_commodity, consume_type, customer_name, sub_customer_name, meter_ins_loc, longitude, latitude, install_date, install_operator, cust_id, area_id, line_id, fdr_cd, pole_cd, tr_power, max_power, supply_voltage, renewable_energy, ev, payment_mode, bill_mode, network_status, meter_id
+FROM dwd_dim_meter_pnt
+WHERE is_current = 1"
+获取测量点80184521的客户名称,SELECT customer_name FROM dwd_dim_meter_pnt WHERE meter_pnt_id = 80184521 AND is_current = 1,"SELECT customer_name 
+FROM dwd_dim_meter_pnt 
+WHERE meter_pnt_id = 80184521 
+  AND is_current = 1"
+查询最近一周内所有测量点的事件总数,"SELECT COUNT(*) FROM dwd_fact_event WHERE generate_time >= DATE_SUB(CURDATE(), INTERVAL 1 WEEK)","SELECT COUNT(*) 
+FROM dwd_fact_event 
+WHERE generate_time >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)"
+测量点80184521最近一个月的平均电压,"SELECT AVG(average_voltage) FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 1 MONTH)","SELECT average_voltage
+FROM dwd_fact_loadprofile
+WHERE meter_pnt_id = 80184521
+  AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 1 MONTH)
+  AND freeze_date < DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+ORDER BY freeze_date DESC"
+查询2025年1月份所有测量点的用电量排名,"SELECT meter_pnt_id, SUM(active_energy_import_interval) as total_energy FROM dwd_fact_daily WHERE YEAR(freeze_date) = 2025 AND MONTH(freeze_date) = 1 GROUP BY meter_pnt_id ORDER BY total_energy DESC","SELECT meter_pnt_id, SUM(energy_interval) AS total_energy
+FROM dwd_fact_loadprofile
+WHERE freeze_date >= '2025-01-01' AND freeze_date < '2025-02-01'
+GROUP BY meter_pnt_id
+ORDER BY total_energy DESC"
+测量点80184521在工作日和周末的平均用电量对比,"SELECT CASE WHEN DAYOFWEEK(freeze_date) IN (1,7) THEN '周末' ELSE '工作日' END as day_type, AVG(active_energy_import_interval) as avg_energy FROM dwd_fact_daily WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) GROUP BY day_type","SELECT 
+    CASE 
+        WHEN DAYOFWEEK(freeze_date) IN (1, 7) THEN '周末'
+        ELSE '工作日'
+    END AS period_type,
+    AVG(energy_interval) AS avg_energy
+FROM dwd_fact_daily
+WHERE meter_pnt_id = 80184521
+GROUP BY 
+    CASE 
+        WHEN DAYOFWEEK(freeze_date) IN (1, 7) THEN '周末'
+        ELSE '工作日'
+    END"
+查询所有事件类型及其描述,"SELECT event_code, event_name, event_desc FROM dwd_dim_event_code ORDER BY event_code","SELECT event_type, event_desc FROM dwd_dim_event_code"
+测量点80184521最近一年电压异常的天数,"SELECT COUNT(DISTINCT DATE(freeze_date)) FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 1 YEAR) AND (average_voltage < 200 OR average_voltage > 250)","SELECT COUNT(*) 
+FROM dwd_fact_loadprofile f 
+JOIN dwd_dim_meter_pnt p ON f.meter_pnt_pid = p.meter_pnt_pid 
+WHERE f.meter_pnt_id = 80184521 
+  AND f.freeze_date >= DATE_SUB(CURRENT_DATE, INTERVAL 1 YEAR) 
+  AND (f.average_voltage_l1 < 200 OR f.average_voltage_l1 > 240 
+       OR f.average_voltage_l2 < 200 OR f.average_voltage_l2 > 240 
+       OR f.average_voltage_l3 < 200 OR f.average_voltage_l3 > 240)"
+查询用电量最高的前10个测量点,"SELECT meter_pnt_id, SUM(active_energy_import_interval) as total_energy FROM dwd_fact_daily WHERE freeze_date >= DATE_SUB(CURDATE(), INTERVAL 1 MONTH) GROUP BY meter_pnt_id ORDER BY total_energy DESC LIMIT 10","SELECT meter_pnt_id, SUM(energy_interval) AS total_energy
+FROM dwd_fact_loadprofile
+GROUP BY meter_pnt_id
+ORDER BY total_energy DESC
+LIMIT 10"
+测量点80184521每小时的平均功率因数,"SELECT HOUR(freeze_date) as hour, AVG(power_factor) as avg_pf FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND DATE(freeze_date) = CURDATE() GROUP BY HOUR(freeze_date) ORDER BY hour","SELECT freeze_date, AVG(power_factor) AS avg_power_factor
+FROM dwd_fact_loadprofile
+WHERE meter_pnt_id = 80184521
+GROUP BY freeze_date
+ORDER BY freeze_date"
+查询最近一周发生事件最多的测量点,"SELECT meter_pnt_id, COUNT(*) as event_count FROM dwd_fact_event WHERE generate_time >= DATE_SUB(CURDATE(), INTERVAL 1 WEEK) GROUP BY meter_pnt_id ORDER BY event_count DESC LIMIT 1","SELECT meter_pnt_id
+FROM dwd_fact_event
+WHERE generate_time >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
+GROUP BY meter_pnt_id
+ORDER BY COUNT(*) DESC
+LIMIT 1"
+测量点80184521三相电流不平衡的时间点,SELECT freeze_date FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND ABS(average_current_l1 - average_current_l2) > 5 OR ABS(average_current_l2 - average_current_l3) > 5 OR ABS(average_current_l1 - average_current_l3) > 5,"SELECT freeze_date 
+FROM dwd_fact_loadprofile 
+WHERE meter_pnt_id = 80184521 
+  AND (average_current_l1 IS NOT NULL OR average_current_l2 IS NOT NULL OR average_current_l3 IS NOT NULL)
+  AND NOT (average_current_l1 = average_current_l2 AND average_current_l2 = average_current_l3)
+ORDER BY freeze_date"
+查询所有测量点的地理位置信息,"SELECT meter_pnt_id, longitude, latitude, installation_site FROM dwd_dim_meter_pnt WHERE longitude IS NOT NULL AND latitude IS NOT NULL","SELECT meter_pnt_id, longitude, latitude, meter_ins_loc, installation_site 
+FROM dwd_dim_meter_pnt"
+测量点80184521最近三个月每天的最大需量,"SELECT DATE(freeze_date) as date, MAX(max_demand) as daily_max_demand FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH) GROUP BY DATE(freeze_date) ORDER BY date","SELECT freeze_date, MAX(energy_interval) AS max_demand
+FROM dwd_fact_loadprofile
+WHERE meter_pnt_id = 80184521
+  AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)
+GROUP BY freeze_date
+ORDER BY freeze_date"
+查询停电事件（事件编码为101）最频繁的测量点,"SELECT meter_pnt_id, COUNT(*) as power_outage_count FROM dwd_fact_event WHERE event_code = 101 AND generate_time >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH) GROUP BY meter_pnt_id ORDER BY power_outage_count DESC LIMIT 5","SELECT meter_pnt_id
+FROM dwd_fact_event
+WHERE event_code = 101
+GROUP BY meter_pnt_id
+ORDER BY COUNT(*) DESC
+LIMIT 1"
+测量点80184521电压质量评估（电压合格率）,"SELECT ROUND(100.0 * SUM(CASE WHEN average_voltage BETWEEN 198 AND 242 THEN 1 ELSE 0 END) / COUNT(*), 2) as voltage_qualified_rate FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 1 MONTH)","SELECT 
+    AVG(CASE 
+        WHEN average_voltage BETWEEN 207 AND 233 THEN 1.0 
+        ELSE 0.0 
+    END) * 100 AS voltage_quality_rate
+FROM 
+    dwd_fact_loadprofile
+WHERE 
+    meter_pnt_id = 80184521
+    AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 1 MONTH)
+    AND average_voltage IS NOT NULL"
+查询各个区域的测量点数量分布,"SELECT area_id, COUNT(*) as meter_count FROM dwd_dim_meter_pnt WHERE is_current = 1 GROUP BY area_id ORDER BY meter_count DESC","SELECT area_id, COUNT(*) AS meter_pnt_count
+FROM dwd_dim_meter_pnt
+GROUP BY area_id
+ORDER BY area_id"
+测量点80184521负荷曲线峰谷差分析,"SELECT DATE(freeze_date) as date, MAX(active_power) - MIN(active_power) as peak_valley_diff FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 1 WEEK) GROUP BY DATE(freeze_date)","SELECT 
+    freeze_date,
+    MAX(energy_interval) - MIN(energy_interval) AS peak_valley_difference
+FROM 
+    dwd_fact_loadprofile
+WHERE 
+    meter_pnt_id = 80184521
+GROUP BY 
+    freeze_date
+ORDER BY 
+    freeze_date"
+查询最近一个月新安装的测量点,"SELECT meter_pnt_id, meter_pnt_no, install_date, customer_name FROM dwd_dim_meter_pnt WHERE install_date >= DATE_SUB(CURDATE(), INTERVAL 1 MONTH)","SELECT dmp.meter_pnt_id, dmp.meter_pnt_no, dmp.install_date, dm.meter_no, dmp.customer_name, dmp.meter_ins_loc
+FROM dwd_dim_meter_pnt dmp
+JOIN dwd_dim_meter dm ON dmp.meter_id = dm.meter_id AND dm.is_current = 1
+WHERE dmp.is_current = 1
+  AND dmp.install_date >= DATE_SUB(CURDATE(), INTERVAL 1 MONTH)
+  AND dmp.install_date < DATE_ADD(CURDATE(), INTERVAL 1 DAY)
+ORDER BY dmp.install_date DESC"
+测量点80184521功率因数低于0.9的时间统计,"SELECT COUNT(*) as low_pf_hours FROM dwd_fact_loadprofile WHERE meter_pnt_id = 80184521 AND power_factor < 0.9 AND freeze_date >= DATE_SUB(CURDATE(), INTERVAL 1 MONTH)","SELECT freeze_date, power_factor 
+FROM dwd_fact_loadprofile 
+WHERE meter_pnt_id = 80184521 
+  AND power_factor IS NOT NULL 
+  AND power_factor < 0.9 
+ORDER BY freeze_date"
